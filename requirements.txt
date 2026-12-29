@@ -16,7 +16,7 @@ redis==5.2.1
 boto3==1.43.93
 
 # ── Machine learning (teammate recommender) ──
-numpy==2.0.2
+numpy==2.4.6
 scikit-learn==1.6.1
 joblib==1.6.0
 pywebpush==2.5.0
