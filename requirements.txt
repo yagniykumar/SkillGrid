@@ -9,7 +9,7 @@ python-dotenv==1.2.3
 SQLAlchemy==2.0.54
 Werkzeug==3.1.8
 psycopg2-binary==2.9.13
-requests==2.32.5
+requests==2.34.2
 eventlet==0.41.2
 gunicorn==23.0.0
 redis==5.2.1
