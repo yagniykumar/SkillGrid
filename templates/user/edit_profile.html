@@ -1,0 +1,464 @@
+{% extends 'base_app.html' %}
+{% block title %}SkillGrid — Edit Profile{% endblock %}
+
+{% block extra_style %}
+<style nonce="{{ csp_nonce }}">
+.main{margin-left:220px;flex:1;padding:40px 48px;max-width:calc(100vw - 220px);position:relative;z-index:2;}
+.page-header{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.breadcrumb a{color:var(--soft);text-decoration:none;transition:color 0.18s;}
+.breadcrumb a:hover{color:var(--accent);}
+.breadcrumb-sep{color:var(--muted);}
+.page-title{font-family:'DM Serif Display',serif;font-size:1.8rem;font-weight:400;letter-spacing:-0.02em;}
+.form-grid{display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start;}
+/* AVATAR SECTION */
+.avatar-section{margin-bottom:32px;padding:28px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);}
+.avatar-section-title{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.avatar-upload-area{display:flex;align-items:center;gap:20px;}
+.avatar-preview{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#526B91);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:1.4rem;color:var(--bg);flex-shrink:0;position:relative;overflow:hidden;cursor:pointer;border:2px solid rgba(124,155,255,0.3);}
+.avatar-preview:hover::after{content:'Change';position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;}
+.avatar-info{flex:1;}
+.avatar-info p{font-size:0.84rem;color:var(--soft);line-height:1.6;margin-bottom:10px;}
+.avatar-info small{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--muted);letter-spacing:0.03em;}
+#avatar-file{display:none;}
+.btn-upload{display:inline-block;padding:8px 16px;border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;background:transparent;border:1px solid rgba(124,155,255,0.25);color:var(--soft);transition:all 0.18s;}
+.btn-upload:hover{border-color:rgba(124,155,255,0.5);color:var(--accent);}
+/* FORM */
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;margin-bottom:20px;}
+.form-section-title{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-family:'DM Mono',monospace;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--soft);margin-bottom:8px;}
+.form-group label .req{color:var(--red);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.hint{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--muted);margin-top:5px;line-height:1.5;letter-spacing:0.02em;}
+/* SKILLS TAG SELECTOR */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.tag-search{width:100%;box-sizing:border-box;margin-bottom:12px;padding:9px 13px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:'Inter',sans-serif;font-size:0.8rem;outline:none;transition:border-color 0.2s;}
+.tag-search:focus{border-color:rgba(124,155,255,0.35);}
+.tag-group{width:100%;}
+.tag-group.hidden{display:none;}
+.tag-cat{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 7px;}
+.tag-cat-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.sel-tag.hidden{display:none;}
+.sel-tag{padding:5px 12px;border-radius:3px;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.03em;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--soft);user-select:none;transition:all 0.18s;}
+.sel-tag:hover{border-color:rgba(124,155,255,0.3);color:var(--text);}
+.sel-tag.selected{background:var(--accent-dim);border-color:rgba(124,155,255,0.4);color:var(--accent);}
+.tag-count-lbl{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--muted);margin-top:8px;letter-spacing:0.04em;}
+.tag-count-lbl span{color:var(--accent);font-weight:500;}
+/* SKILLS INPUT */
+.skill-input-row{display:flex;gap:8px;margin-bottom:10px;}
+.skill-input-row input{flex:1;}
+.btn-add{padding:11px 16px;background:var(--accent-dim);border:1px solid rgba(124,155,255,0.25);border-radius:var(--r);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.04em;cursor:pointer;white-space:nowrap;transition:all 0.18s;}
+.btn-add:hover{background:rgba(124,155,255,0.2);}
+.skills-list{display:flex;flex-wrap:wrap;gap:6px;}
+.skill-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--card);border:1px solid var(--border);border-radius:3px;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--soft);letter-spacing:0.02em;}
+.skill-chip-remove{cursor:pointer;color:var(--muted);font-size:0.75rem;transition:color 0.18s;}
+.skill-chip-remove:hover{color:var(--red);}
+/* ACTIONS */
+.form-actions{display:flex;align-items:center;gap:10px;margin-top:24px;}
+.btn-save{padding:11px 24px;background:linear-gradient(110deg,var(--accent) 0%,#526B91 45%,var(--coral) 100%);border:none;border-radius:var(--r);color:#fff;font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.18s;}
+.btn-save:hover{box-shadow:0 0 0 1px rgba(124,155,255,0.5),0 4px 24px rgba(124,155,255,0.2);transform:translateY(-1px);}
+.btn-cancel{padding:11px 20px;background:transparent;border:1px solid var(--border);border-radius:var(--r);color:var(--soft);font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.18s;display:inline-block;}
+.btn-cancel:hover{border-color:rgba(255,255,255,0.15);color:var(--text);}
+/* SIDEBAR PREVIEW */
+.preview-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;position:sticky;top:24px;}
+.preview-title{font-family:'DM Serif Display',serif;font-size:0.9rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.preview-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#526B91);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--bg);margin:0 auto 16px;overflow:hidden;}
+.preview-av img{width:100%;height:100%;object-fit:cover;}
+.preview-name{font-family:'DM Serif Display',serif;font-size:1rem;text-align:center;margin-bottom:4px;}
+.preview-sub{font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:16px;}
+.preview-interests{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;}
+.preview-tag{padding:2px 7px;border-radius:2px;font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.04em;background:var(--accent-dim);color:var(--accent);}
+.preview-bio{font-size:0.78rem;color:var(--soft);line-height:1.65;margin-top:14px;font-style:italic;}
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a href="/profile">{{ _('Profile') }}</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>{{ _('Edit') }}</span>
+    </div>
+    <div class="page-title">{{ _('Edit Profile') }}</div>
+  </div>
+
+  <!-- AVATAR — separate form (must not be nested inside edit-profile) -->
+  <form method="POST" action="/profile/avatar" enctype="multipart/form-data" id="avatar-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="avatar-section" style="margin-bottom:32px;">
+      <div class="avatar-section-title">{{ _('Profile Photo') }}</div>
+      <div class="avatar-upload-area">
+        <div class="avatar-preview" onclick="document.getElementById('avatar-file').click()" id="avatar-preview-el">
+          {% if user.avatar_url %}
+            <img src="{{ user.avatar_url }}" alt="Avatar" id="avatar-img">
+          {% else %}
+            <span id="avatar-initials">{{ user.first_name[0] }}{{ user.last_name[0] }}</span>
+            <img src="" alt="" id="avatar-img" style="display:none;">
+          {% endif %}
+        </div>
+        <div class="avatar-info">
+          <p>{{ _('Upload a profile photo. Shown on your public profile and project listings.') }}</p>
+          <small>{{ _('JPG, PNG or WebP · Max 2MB · Recommended 400×400px') }}</small>
+          <br><br>
+          <button type="button" class="btn-upload" onclick="document.getElementById('avatar-file').click()">{{ _('Choose Photo') }}</button>
+          <span id="avatar-upload-status" style="display:none;margin-left:12px;font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--accent);letter-spacing:0.06em;">{{ _('Uploading…') }}</span>
+        </div>
+      </div>
+      <input type="file" id="avatar-file" name="avatar" accept="image/jpeg,image/png,image/webp" onchange="previewAvatar(this)">
+    </div>
+  </form>
+
+  <form method="POST" action="/edit-profile" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <style nonce="{{ csp_nonce }}">
+      .eb-cover{height:120px;border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:12px;}
+      .eb-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:12px;}
+      .eb-swatch{height:44px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;position:relative;}
+      .eb-swatch:hover{transform:translateY(-2px);}
+      .eb-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--accent);}
+      .eb-swatch.active::after{content:'✓';position:absolute;top:2px;right:5px;color:#fff;font-size:0.7rem;text-shadow:0 1px 2px rgba(0,0,0,0.5);}
+      .eb-upload{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--card);color:var(--soft);font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+      .eb-upload:hover{border-color:rgba(124,155,255,0.4);color:var(--text);}
+    </style>
+    <div class="form-section" style="margin-bottom:28px;">
+      <div class="form-section-title">{{ _('Cover Banner') }}</div>
+      <div class="eb-cover" id="eb-cover" style="{{ banner_style(user.banner_url) }}"></div>
+      <div class="eb-presets" id="eb-presets">
+        {% for p in BANNER_PRESETS %}
+        <div class="eb-swatch{% if user.banner_url == 'preset:' ~ p.key %} active{% endif %}" data-key="{{ p.key }}" data-css="{{ p.css }}" style="background:{{ p.css }};" title="{{ p.key }}"></div>
+        {% endfor %}
+      </div>
+      <label class="eb-upload">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        {{ _('Upload your own') }}
+        <input type="file" name="banner" accept="image/*" id="eb-banner-input" style="display:none;">
+      </label>
+      <input type="hidden" name="banner_preset" id="eb-banner-preset" value="">
+    </div>
+    <script nonce="{{ csp_nonce }}">
+      (function(){
+        var cover=document.getElementById('eb-cover');
+        document.getElementById('eb-presets').addEventListener('click',function(e){
+          var sw=e.target.closest('.eb-swatch'); if(!sw)return;
+          document.querySelectorAll('.eb-swatch').forEach(function(s){s.classList.remove('active');});
+          sw.classList.add('active');
+          cover.style.background=sw.getAttribute('data-css');
+          document.getElementById('eb-banner-preset').value=sw.getAttribute('data-key');
+          document.getElementById('eb-banner-input').value='';
+        });
+        document.getElementById('eb-banner-input').addEventListener('change',function(e){
+          var f=e.target.files[0]; if(!f)return;
+          var r=new FileReader();
+          r.onload=function(){cover.style.background="#0a1024 center/cover url('"+r.result+"')";
+            document.querySelectorAll('.eb-swatch').forEach(function(s){s.classList.remove('active');});
+            document.getElementById('eb-banner-preset').value='';};
+          r.readAsDataURL(f);
+        });
+      })();
+    </script>
+
+    <div class="form-grid">
+      <div>
+        <!-- BASIC INFO -->
+        <div class="form-section">
+          <div class="form-section-title">{{ _('Basic Information') }}</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>{{ _('First Name') }} <span class="req">*</span></label>
+              <input type="text" name="first_name" value="{{ user.first_name }}" required>
+            </div>
+            <div class="form-group">
+              <label>{{ _('Last Name') }} <span class="req">*</span></label>
+              <input type="text" name="last_name" value="{{ user.last_name }}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{ _('Email') }}</label>
+            <input type="email" value="{{ user.email }}" disabled style="opacity:0.5;cursor:not-allowed;">
+            <div class="hint">{{ _('Email cannot be changed.') }}</div>
+          </div>
+          <div class="form-group">
+            <label>{{ _('Department') }}</label>
+            <select name="department">
+              <option value="">{{ _('Select department') }}</option>
+              <optgroup label="Engineering &amp; Natural Sciences">
+                <option value="Computer Science" {% if user.department == 'Computer Science' %}selected{% endif %}>Computer Science</option>
+                <option value="Software Engineering" {% if user.department == 'Software Engineering' %}selected{% endif %}>Software Engineering</option>
+                <option value="Electrical &amp; Electronics Engineering" {% if user.department == 'Electrical & Electronics Engineering' %}selected{% endif %}>Electrical &amp; Electronics Engineering</option>
+                <option value="Industrial Engineering" {% if user.department == 'Industrial Engineering' %}selected{% endif %}>Industrial Engineering</option>
+                <option value="Architecture" {% if user.department == 'Architecture' %}selected{% endif %}>Architecture</option>
+                <option value="Biomedical Engineering" {% if user.department == 'Biomedical Engineering' %}selected{% endif %}>Biomedical Engineering</option>
+                <option value="Genetics &amp; Bioengineering" {% if user.department == 'Genetics & Bioengineering' %}selected{% endif %}>Genetics &amp; Bioengineering</option>
+              </optgroup>
+              <optgroup label="Economics &amp; Administrative Sciences">
+                <option value="Business Administration" {% if user.department == 'Business Administration' %}selected{% endif %}>Business Administration</option>
+                <option value="International Relations" {% if user.department == 'International Relations' %}selected{% endif %}>International Relations &amp; European Studies</option>
+                <option value="Economics" {% if user.department == 'Economics' %}selected{% endif %}>Economics</option>
+                <option value="Tourism &amp; Hotel Management" {% if user.department == 'Tourism & Hotel Management' %}selected{% endif %}>Tourism &amp; Hotel Management</option>
+              </optgroup>
+              <optgroup label="Arts &amp; Social Sciences">
+                <option value="Psychology" {% if user.department == 'Psychology' %}selected{% endif %}>Psychology</option>
+                <option value="Communication &amp; Design" {% if user.department == 'Communication & Design' %}selected{% endif %}>Communication &amp; Design</option>
+                <option value="Translation &amp; Interpreting" {% if user.department == 'Translation & Interpreting' %}selected{% endif %}>Translation &amp; Interpreting</option>
+              </optgroup>
+              <optgroup label="Law">
+                <option value="Law" {% if user.department == 'Law' %}selected{% endif %}>Law</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>{{ _('Bio') }}</label>
+            <textarea name="bio" placeholder="{{ _('Tell others about yourself, your projects, and what you are looking for in a teammate...') }}">{{ user.bio or '' }}</textarea>
+          </div>
+        </div>
+
+        <!-- SKILLS -->
+        <div class="form-section">
+          <div class="form-section-title">{{ _('Skills') }}</div>
+          <div class="skill-input-row">
+            <input type="text" id="skill-input" placeholder="{{ _('e.g. Python, React, SQL...') }}" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill();}">
+            <button type="button" class="btn-add" onclick="addSkill()">{{ _('Add') }}</button>
+          </div>
+          <div class="skills-list" id="skills-list">
+            {% for skill in user.skills %}
+            <div class="skill-chip">
+              <span>{{ skill.skill }}</span>
+              <input type="hidden" name="skills" value="{{ skill.skill }}">
+              <span class="skill-chip-remove" onclick="removeSkill(this)">×</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- CURRENT COURSES -->
+        <div class="form-section">
+          <div class="form-section-title">{{ _('Current Courses') }}</div>
+          <div class="hint" style="margin-bottom:14px;">{{ _('Select the courses you are currently taking.') }}</div>
+          <div style="margin-bottom:10px;">
+            <input type="text" id="course-search" placeholder="Search courses..." oninput="filterCourses(this.value)" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'Inter',sans-serif;font-size:0.84rem;outline:none;">
+          </div>
+          <div class="tags-wrap" id="courseTagsWrap" style="max-height:260px;overflow-y:auto;">
+            {% set user_courses = user.courses | map(attribute='course') | list %}
+            {% set all_courses = [
+              'CS101 — Intro to Programming','CS121 — Discrete Mathematics','CS201 — Data Structures',
+              'CS202 — Algorithms','CS204 — Computer Organization','CS210 — Database Systems',
+              'CS220 — OOP','CS230 — Operating Systems','CS301 — Computer Networks',
+              'CS302 — Software Engineering','CS303 — Artificial Intelligence','CS304 — Web Programming',
+              'CS305 — Mobile Development','CS310 — Computer Graphics','CS320 — Cybersecurity',
+              'CS401 — Machine Learning','CS402 — Cloud Computing','CS403 — Distributed Systems',
+              'CS404 — Senior Project I','CS405 — Senior Project II',
+              'SE101 — Intro to Software Engineering','SE201 — Requirements Engineering',
+              'SE202 — Software Design & Architecture','SE301 — Software Testing & QA',
+              'SE302 — Agile Development','SE401 — Software Project Management','SE402 — DevOps',
+              'EEE101 — Circuit Theory','EEE201 — Electronics','EEE202 — Digital Logic',
+              'EEE301 — Microprocessors','EEE302 — Signals & Systems','EEE401 — Control Systems',
+              'IE201 — Operations Research','IE202 — Production Planning',
+              'IE301 — Quality Management','IE401 — Supply Chain Management',
+              'ARCH101 — Design Studio I','ARCH201 — Design Studio II',
+              'ARCH301 — Structural Systems','ARCH401 — Urban Design',
+              'BME201 — Biomechanics','BME301 — Medical Imaging','BME401 — Biomedical Instrumentation',
+              'GBE201 — Genetics','GBE301 — Molecular Biology','GBE401 — Bioinformatics',
+              'BA101 — Principles of Management','BA201 — Marketing','BA202 — Financial Accounting',
+              'BA301 — Organizational Behavior','BA302 — Strategic Management','BA401 — Entrepreneurship',
+              'IR201 — International Relations','IR301 — European Studies','IR401 — Diplomacy',
+              'ECON201 — Microeconomics','ECON202 — Macroeconomics','ECON301 — Econometrics',
+              'PSY101 — Intro to Psychology','PSY201 — Social Psychology',
+              'PSY301 — Research Methods in Psychology','PSY401 — Clinical Psychology',
+              'COMM201 — Media & Communication','COMM301 — Design Principles','COMM401 — Digital Media',
+              'LAW101 — Introduction to Law','LAW201 — Constitutional Law',
+              'LAW301 — Criminal Law','LAW401 — International Law',
+              'MATH101 — Calculus I','MATH102 — Calculus II',
+              'MATH201 — Linear Algebra','MATH202 — Statistics & Probability',
+              'PHYS101 — Physics I','PHYS102 — Physics II',
+              'ENG101 — Academic English I','ENG102 — Academic English II',
+              'TUR101 — Turkish I','TUR102 — Turkish II'
+            ] %}
+            {% for c in all_courses %}
+              <div class="sel-tag course-tag {% if c in user_courses %}selected{% endif %}" onclick="toggleCourse(this)">{{ c }}</div>
+            {% endfor %}
+          </div>
+          <div id="course-hidden-container">
+            {% for c in user.courses %}
+              <input type="hidden" name="courses" value="{{ c.course }}">
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- INTEREST TAGS -->
+        <div class="form-section">
+          <div class="form-section-title">{{ _('Interest Tags') }}</div>
+          <div class="hint" style="margin-bottom:14px;">{{ _('Select exactly 5 interest areas. These power your project recommendations.') }}</div>
+          {% set user_tags = user.interest_tags | map(attribute='tag') | list %}
+          <input type="text" class="tag-search" id="epInterestSearch" placeholder="{{ _('Search interests — e.g. psychology, finance, robotics…') }}" oninput="filterInterests(this.value)" autocomplete="off">
+          <div class="tags-wrap" id="interestTagsWrap" style="max-height:300px;overflow-y:auto;padding-right:4px;">
+            {% for cat in INTEREST_CATEGORIES %}
+            <div class="tag-group">
+              <div class="tag-cat">{{ cat.name }}</div>
+              <div class="tag-cat-tags">
+                {% for t in cat.tags %}<div class="sel-tag {% if t in user_tags %}selected{% endif %}" onclick="toggleInterest(this)">{{ t }}</div>{% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="tag-count-lbl"><span id="interestCount">{{ user.interest_tags|length }}</span> / 5 {{ _('selected') }}</div>
+          <div id="interest-hidden-container">
+            {% for interest in user.interest_tags %}
+              <input type="hidden" name="interest_tags" value="{{ interest.tag }}">
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-save">{{ _('Save Changes') }}</button>
+          <a href="/profile" class="btn-cancel">{{ _('Cancel') }}</a>
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div>
+        <div class="preview-card">
+          <div class="preview-title">{{ _('Profile Preview') }}</div>
+          <div class="preview-av" id="preview-av-el">
+            <img src="" alt="" id="preview-av-img" style="display:none;">
+            <span id="preview-av-initials">{{ user.first_name[0] }}{{ user.last_name[0] }}</span>
+          </div>
+          <div class="preview-name" id="preview-name">{{ user.first_name }} {{ user.last_name }}</div>
+          <div class="preview-sub" id="preview-sub">{{ user.department or '' }}</div>
+          <div class="preview-interests" id="preview-interests">
+            {% for interest in user.interest_tags %}
+              <span class="preview-tag">{{ interest.tag }}</span>
+            {% endfor %}
+          </div>
+          <div class="preview-bio" id="preview-bio">{{ user.bio or _('No bio yet.') }}</div>
+        </div>
+      </div>
+    </div>
+  </form>
+{% endblock %}
+
+{% block extra_script %}
+<script nonce="{{ csp_nonce }}">
+var interestCount = {{ user.interest_tags|length }};
+
+function previewAvatar(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var src = e.target.result;
+    var img = document.getElementById('avatar-img');
+    var initials = document.getElementById('avatar-initials');
+    if (img) { img.src = src; img.style.display = 'block'; }
+    if (initials) initials.style.display = 'none';
+    var pimg = document.getElementById('preview-av-img');
+    var pinit = document.getElementById('preview-av-initials');
+    if (pimg) { pimg.src = src; pimg.style.display = 'block'; }
+    if (pinit) pinit.style.display = 'none';
+    var status = document.getElementById('avatar-upload-status');
+    if (status) status.style.display = 'inline';
+    document.getElementById('avatar-form').submit();
+  };
+  reader.readAsDataURL(file);
+}
+
+function addSkill() {
+  var input = document.getElementById('skill-input');
+  var val = input.value.trim();
+  if (!val) return;
+  var list = document.getElementById('skills-list');
+  var chip = document.createElement('div');
+  chip.className = 'skill-chip';
+  chip.innerHTML = '<span>' + val + '</span><input type="hidden" name="skills" value="' + val + '"><span class="skill-chip-remove" onclick="removeSkill(this)">×</span>';
+  list.appendChild(chip);
+  input.value = '';
+}
+
+function removeSkill(btn) {
+  btn.parentElement.remove();
+}
+
+function toggleInterest(el) {
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    interestCount--;
+  } else if (interestCount < 5) {
+    el.classList.add('selected');
+    interestCount++;
+  }
+  document.getElementById('interestCount').textContent = interestCount;
+  var container = document.getElementById('interest-hidden-container');
+  container.innerHTML = '';
+  document.querySelectorAll('#interestTagsWrap .sel-tag.selected').forEach(function(t) {
+    var inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = 'interest_tags'; inp.value = t.textContent.trim();
+    container.appendChild(inp);
+  });
+  var preview = document.getElementById('preview-interests');
+  preview.innerHTML = '';
+  document.querySelectorAll('#interestTagsWrap .sel-tag.selected').forEach(function(t) {
+    var span = document.createElement('span');
+    span.className = 'preview-tag';
+    span.textContent = t.textContent.trim();
+    preview.appendChild(span);
+  });
+}
+
+function filterInterests(query) {
+  var q = query.trim().toLowerCase();
+  document.querySelectorAll('#interestTagsWrap .tag-group').forEach(function(group) {
+    var anyVisible = false;
+    group.querySelectorAll('.sel-tag').forEach(function(tag) {
+      var match = tag.textContent.toLowerCase().indexOf(q) !== -1;
+      tag.classList.toggle('hidden', !match);
+      if (match) anyVisible = true;
+    });
+    group.classList.toggle('hidden', !anyVisible);
+  });
+}
+
+document.querySelector('input[name=first_name]').addEventListener('input', updatePreview);
+document.querySelector('input[name=last_name]').addEventListener('input', updatePreview);
+document.querySelector('select[name=department]').addEventListener('change', updatePreview);
+document.querySelector('textarea[name=bio]').addEventListener('input', function() {
+  document.getElementById('preview-bio').textContent = this.value || '{{ _('No bio yet.') }}';
+});
+
+function updatePreview() {
+  var fn = document.querySelector('input[name=first_name]').value;
+  var ln = document.querySelector('input[name=last_name]').value;
+  var dept = document.querySelector('select[name=department]').value;
+  document.getElementById('preview-name').textContent = fn + ' ' + ln;
+  document.getElementById('preview-sub').textContent = dept || '';
+  var initials = (fn[0] || '') + (ln[0] || '');
+  var pinit = document.getElementById('preview-av-initials');
+  if (pinit) pinit.textContent = initials;
+}
+
+function toggleCourse(el) {
+  el.classList.toggle('selected');
+  var val = el.textContent.trim();
+  var container = document.getElementById('course-hidden-container');
+  var existing = container.querySelector('input[value="' + val + '"]');
+  if (el.classList.contains('selected')) {
+    if (!existing) {
+      var inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = 'courses'; inp.value = val;
+      container.appendChild(inp);
+    }
+  } else {
+    if (existing) existing.remove();
+  }
+}
+
+function filterCourses(query) {
+  var tags = document.querySelectorAll('.course-tag');
+  var q = query.toLowerCase().trim();
+  tags.forEach(function(t) {
+    t.style.display = (!q || t.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

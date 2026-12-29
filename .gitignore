@@ -1,0 +1,115 @@
+# ── Secrets & environment (never commit real credentials) ─────────────────────
+.env
+.env.local
+.env.production
+.env.*.local
+.env.*
+!.env.example
+*.pem
+credentials.json
+secrets.json
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Database (SQLite local dev — created on first run) ─────────────────────────
+instance/*
+!instance/.gitkeep
+*.db
+*.sqlite3
+
+# ── Uploads (user-generated content — serve from object storage in production)
+static/uploads/avatars/*
+static/uploads/community/*
+static/uploads/*
+!static/uploads/.gitkeep
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Flask / Alembic ───────────────────────────────────────────────────────────
+migrations/versions/*.pyc
+
+# ── Large / binary media (serve from CDN in production) ──────────────────────
+static/images/*.mp4
+static/images/*.jpeg
+static/images/*.jpg
+static/images/*.png
+!static/images/logo.png
+!static/images/favicon-32x32.png
+!static/images/favicon-192x192.png
+!static/images/apple-touch-icon.png
+!static/images/*.svg
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+
+# ── IDEs ──────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── ML artifacts (generated — only the serving artifacts are tracked) ─────────
+services/ml/artifacts/versions/
+services/ml/artifacts/drift.json
+mlruns/
+backups/
+
+# ── Coverage / testing ────────────────────────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+.claude/
+
+# ── Frontend (React SPA) ──────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+rr.json
+
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+(2).env
+
+# Python virtual environments
+venv/
+venv311/
+.venv/
+
+# Runtime and database files
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Node dependencies
+node_modules/
+
+# Local uploads and logs
+uploads/
+*.log

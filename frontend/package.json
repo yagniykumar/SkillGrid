@@ -1,0 +1,25 @@
+{
+  "name": "projectbuddy-spa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "React + TypeScript projects explorer consuming /api/v1 (served at /beta/projects behind FEATURE_SPA)",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build && rm -f ../static/spa/index.html"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
+  }
+}

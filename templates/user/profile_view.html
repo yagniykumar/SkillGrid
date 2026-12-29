@@ -1,0 +1,482 @@
+{% extends 'base_app.html' %}
+{% block title %}{{ profile_user.first_name }} {{ profile_user.last_name }} — SkillGrid{% endblock %}
+
+{% block extra_style %}
+<style nonce="{{ csp_nonce }}">
+.main{margin-left:220px;flex:1;position:relative;z-index:2;}
+
+/* TOP BAR (back) */
+.pv-topbar{padding:22px 40px 0;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;
+  font-size:0.85rem;font-weight:500;transition:all 0.2s;}
+.back-link:hover{gap:10px;}
+
+/* COVER — full-bleed, matches the own-profile treatment */
+.cover{height:180px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0A1024,#111B3E,#080D1E);}
+.cover::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 80% at 20% 50%,rgba(124,155,255,0.12) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 70% at 80% 30%,rgba(255,107,107,0.07) 0%,transparent 60%);}
+.cover::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(124,155,255,0.04) 39px,rgba(124,155,255,0.04) 40px),
+                   repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(124,155,255,0.04) 39px,rgba(124,155,255,0.04) 40px);}
+
+/* HEADER */
+.ph{padding:0 40px 24px;position:relative;border-bottom:1px solid var(--border);}
+.avatar-big{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#526B91);
+  display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:1.55rem;
+  font-weight:500;color:var(--bg);border:3px solid var(--bg);position:absolute;top:-44px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);}
+.avatar-big img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+.ph-info{padding-top:54px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.ph-info h1{font-family:'DM Serif Display',serif;font-size:1.8rem;font-weight:400;letter-spacing:-0.02em;}
+.ph-sub{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.06em;color:var(--soft);
+  text-transform:uppercase;margin-top:5px;}
+.ph-tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+
+/* STATS BAR — full-width divided cells */
+.stats-bar{display:flex;border-bottom:1px solid var(--border);}
+.sbi{flex:1;padding:18px 28px;border-right:1px solid var(--border);cursor:default;transition:background 0.18s;}
+.sbi:last-child{border-right:none;}
+.sbi:hover{background:rgba(255,255,255,0.02);}
+.sbi-n{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:400;color:var(--accent);line-height:1;}
+.sbi-l{font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--soft);margin-top:4px;}
+
+/* BODY (padded content below the full-bleed shell) */
+.pv-body{padding:28px 40px 48px;}
+.pv-bio{font-size:0.9rem;color:var(--soft);line-height:1.7;max-width:680px;margin-bottom:26px;}
+
+/* CONTRIBUTION ACTIVITY */
+.contrib-card{background:var(--card);border:1px solid var(--border);border-top-color:rgba(255,255,255,0.08);
+  border-radius:var(--r);padding:20px 22px;margin-bottom:28px;position:relative;overflow:hidden;}
+.contrib-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(124,155,255,0.14),transparent);}
+.contrib-head{margin-bottom:16px;}
+.contrib-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.05rem;color:var(--text);}
+.contrib-sub{display:block;font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.contrib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.contrib-item{text-align:center;padding:14px 8px;border-radius:var(--r);
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);}
+.contrib-num{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--accent);line-height:1;}
+.contrib-lbl{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.05em;
+  text-transform:uppercase;color:var(--muted);margin-top:7px;}
+@media(max-width:560px){.contrib-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.tab-btn{padding:12px 16px;background:none;border:none;font-family:'DM Mono',monospace;font-size:0.75rem;
+  font-weight:600;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.2s;letter-spacing:0.05em;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* REVIEWS */
+.reviews-grid{display:flex;flex-direction:column;gap:12px;}
+.review-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.review-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;}
+.review-author{font-size:0.85rem;font-weight:600;color:var(--text);}
+.review-date{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);}
+.review-rating{display:flex;gap:3px;}
+.star{font-size:0.8rem;color:var(--accent);}
+.review-comment{font-size:0.85rem;color:var(--soft);line-height:1.6;}
+.empty-state{text-align:center;padding:40px;color:var(--muted);}
+
+/* ENDORSEMENT STICKERS */
+.sticker-wall{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;}
+.endorsement-sticker{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:110px;min-height:90px;background:var(--bg);border:2.5px solid var(--sc);border-radius:14px;padding:18px 10px 10px;
+  text-align:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 15%,transparent),0 6px 20px rgba(0,0,0,0.5);
+  transition:transform 0.2s,box-shadow 0.2s;cursor:default;}
+.endorsement-sticker:hover{transform:translateY(-4px) rotate(-1deg);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 25%,transparent),0 12px 28px rgba(0,0,0,0.6);}
+.sticker-ribbon{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--sc);color:#111;
+  font-family:'DM Mono',monospace;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:99px;
+  white-space:nowrap;letter-spacing:0.05em;}
+.sticker-skill{font-family:'DM Serif Display',serif;font-size:0.82rem;color:var(--sc);font-weight:600;line-height:1.3;word-break:break-word;margin-bottom:4px;}
+.sticker-label{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+
+/* REVIEW FORM */
+.review-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:24px;}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.rating-selector{display:flex;gap:8px;}
+.rating-btn{width:32px;height:32px;border:1px solid var(--border);background:var(--bg3);color:var(--soft);
+  border-radius:4px;cursor:pointer;transition:all 0.2s;font-weight:600;font-size:0.85rem;}
+.rating-btn:hover{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+.rating-btn.selected{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.form-actions{display:flex;gap:8px;}
+.btn-submit{padding:10px 16px;background:linear-gradient(110deg,var(--accent) 0%,var(--violet,#526B91) 45%,var(--coral,#C45B5B) 100%);color:#fff;border:none;border-radius:var(--r);
+  font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:600;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.btn-submit:hover{box-shadow:0 0 0 1px rgba(124,155,255,0.5),0 4px 20px rgba(124,155,255,0.2);transform:translateY(-1px);}
+
+/* PROFILE WALL */
+.pv-wall{margin-top:36px;}
+.pv-wall-head{display:flex;align-items:baseline;gap:10px;margin-bottom:16px;}
+.pv-wall-head h3{font-family:'DM Serif Display',serif;font-size:1.1rem;font-weight:400;}
+.pv-wall-head .cnt{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);}
+.wall-form{display:flex;gap:10px;margin-bottom:22px;align-items:flex-end;}
+.wall-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.85rem;resize:none;min-height:44px;max-height:140px;outline:none;transition:border-color 0.2s;}
+.wall-input:focus{border-color:rgba(124,155,255,0.35);}
+.wall-post{padding:12px 20px;border-radius:var(--r);border:none;background:linear-gradient(110deg,var(--accent) 0%,var(--violet,#526B91) 45%,var(--coral,#C45B5B) 100%);color:#fff;font-family:'DM Mono',monospace;font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.wall-post:hover{box-shadow:0 0 0 1px rgba(124,155,255,0.5),0 4px 18px rgba(124,155,255,0.2);}
+.wall-post:disabled{opacity:0.4;cursor:default;box-shadow:none;}
+.wall-list{display:flex;flex-direction:column;gap:12px;}
+.wc{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
+.wc-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,var(--accent),#526B91);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:0.7rem;color:#fff;text-decoration:none;}
+.wc-av img{width:100%;height:100%;object-fit:cover;}
+.wc-main{flex:1;min-width:0;}
+.wc-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.wc-name{font-size:0.85rem;font-weight:600;color:var(--text);text-decoration:none;}
+.wc-name:hover{color:var(--accent);}
+.wc-time{font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--muted);}
+.wc-body{font-size:0.85rem;color:var(--soft);line-height:1.55;word-break:break-word;white-space:pre-wrap;}
+.wc-actions{display:flex;gap:16px;margin-top:9px;}
+.wc-act{display:inline-flex;align-items:center;gap:5px;background:none;border:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;transition:color 0.2s;padding:0;}
+.wc-act:hover{color:var(--soft);}
+.wc-act.liked{color:var(--coral,#C45B5B);}
+.wc-act.del:hover{color:#C45B5B;}
+.wall-empty{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);text-align:center;padding:24px 0;font-style:italic;}
+
+/* Responsive: tighten the full-bleed padding on small screens */
+@media(max-width:768px){
+  .pv-topbar{padding:14px 18px 0;}
+  .ph{padding:0 18px 20px;}
+  .pv-body{padding:24px 18px 40px;}
+  .stats-bar{flex-wrap:wrap;}
+  .sbi{flex:1 1 50%;border-bottom:1px solid var(--border);}
+  .sbi:nth-child(2){border-right:none;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="pv-topbar">
+    {# Go back to wherever the user came from (teammates, search, community…)
+       instead of always dumping them on their own profile. #}
+    <a href="/dashboard" class="back-link"
+       onclick="if(document.referrer.indexOf(location.origin)===0&&document.referrer!==location.href){history.back();return false;}">← {{ _('Back') }}</a>
+  </div>
+
+  <!-- COVER BANNER -->
+  <div class="cover" style="{{ banner_style(profile_user.banner_url) }}"></div>
+
+  <!-- PROFILE HEADER -->
+  <div class="ph">
+    <div class="avatar-big" style="overflow:visible;">
+      {% if profile_user.avatar_url %}
+        <img src="{{ profile_user.avatar_url }}" alt="">
+      {% else %}{{ profile_user.first_name[0] }}{{ profile_user.last_name[0] }}{% endif %}
+      <span class="presence-dot" data-uid="{{ profile_user.id }}"></span>
+    </div>
+    <div class="ph-info">
+      <div>
+        <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
+        <div class="ph-sub">{{ profile_user.department or '' }}{% if profile_user.department %} · {% endif %}{{ profile_user.role.upper() }}</div>
+        {% if profile_user.role != 'admin' and profile_user.skills %}
+        <div class="ph-tags">
+          {% for s in profile_user.skills[:6] %}<span class="tag">{{ s.skill }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% if current_user.is_authenticated and current_user.id != profile_user.id and profile_user.role != 'admin' and not profile_user.is_banned %}
+      <div style="margin-left:auto;align-self:flex-start;">
+        <a href="{{ url_for('messages.thread', user_id=profile_user.id) }}" class="btn-gold">{{ _('Message') }}</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if profile_user.role != 'admin' %}
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="sbi"><div class="sbi-n">{{ user_stats.projects_count }}</div><div class="sbi-l">{{ _('Projects') }}</div></div>
+    <div class="sbi"><div class="sbi-n">{{ user_stats.avg_rating or '—' }}</div><div class="sbi-l">{{ _('Rating') }}</div></div>
+    <div class="sbi"><div class="sbi-n" style="color:var(--soft);">{{ user_stats.reviews_count }}</div><div class="sbi-l">{{ _('Reviews') }}</div></div>
+    <div class="sbi"><div class="sbi-n" style="color:var(--soft);">{{ profile_user.endorsements_received|length }}</div><div class="sbi-l">{{ _('Endorsements') }}</div></div>
+  </div>
+  {% endif %}
+
+  <div class="pv-body">
+  {% if profile_user.role == 'admin' %}
+    <p class="empty" style="padding:40px 0;">{{ _('Administrator account. Limited profile information available.') }}</p>
+  {% else %}
+
+    {% if profile_user.bio %}<div class="pv-bio">{{ profile_user.bio }}</div>{% endif %}
+
+    {% if contributions %}
+    <div class="contrib-card">
+      <div class="contrib-head">
+        <span class="contrib-title">{{ _('Contribution activity') }}</span>
+        <span class="contrib-sub">{{ _('Visible collaboration across the platform') }}</span>
+      </div>
+      <div class="contrib-grid">
+        <div class="contrib-item">
+          <div class="contrib-num">{{ contributions.messages }}</div>
+          <div class="contrib-lbl">{{ _('Messages') }}</div>
+        </div>
+        <div class="contrib-item">
+          <div class="contrib-num">{{ contributions.posts }}</div>
+          <div class="contrib-lbl">{{ _('Posts & comments') }}</div>
+        </div>
+        <div class="contrib-item">
+          <div class="contrib-num">{{ contributions.files }}</div>
+          <div class="contrib-lbl">{{ _('Files shared') }}</div>
+        </div>
+        <div class="contrib-item">
+          <div class="contrib-num">{{ contributions.voice_sessions }}</div>
+          <div class="contrib-lbl">{{ _('Voice sessions') }}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(event, 'reviews-tab')">{{ _('Reviews') }}</button>
+      <button class="tab-btn" onclick="switchTab(event, 'skills-tab')">{{ _('Skills & Endorsements') }}</button>
+    </div>
+
+    <div id="reviews-tab" class="tab-content active">
+      {% if can_leave_review %}
+        <div class="review-form">
+          <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:16px;">{{ _('Leave a Review') }}</h3>
+          <form method="POST" action="/user/{{ profile_user.id }}/review">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+              <label class="form-label">{{ _('Rating') }}</label>
+              <div class="rating-selector" id="rating-selector">
+                <button type="button" class="rating-btn" data-rating="1">1</button>
+                <button type="button" class="rating-btn" data-rating="2">2</button>
+                <button type="button" class="rating-btn" data-rating="3">3</button>
+                <button type="button" class="rating-btn" data-rating="4">4</button>
+                <button type="button" class="rating-btn" data-rating="5">5</button>
+              </div>
+              <input type="hidden" id="rating-input" name="rating" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ _('Comment') }}</label>
+              <textarea name="comment" placeholder="{{ _('Share your experience working with this person...') }}" minlength="10" required></textarea>
+              <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">{{ _('Minimum 10 characters') }}</div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-submit">{{ _('Submit Review') }}</button>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+
+      <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:16px;">{{ user_stats.reviews_count }} {{ _('Reviews') if user_stats.reviews_count != 1 else _('Review') }}</h3>
+      {% if reviews %}
+        <div class="reviews-grid">
+          {% for review in reviews %}
+            <div class="review-card">
+              <div class="review-header">
+                <div>
+                  <div class="review-author">{{ review.giver.first_name }} {{ review.giver.last_name }}</div>
+                  <div class="review-rating">
+                    {% for i in range(1, review.rating + 1) %}<span class="star">&#9733;</span>{% endfor %}
+                    {% for i in range(review.rating + 1, 6) %}<span class="star" style="opacity:0.3;">&#9733;</span>{% endfor %}
+                  </div>
+                </div>
+                <div class="review-date">{{ review.created_at.strftime('%b %d, %Y') }}</div>
+              </div>
+              <div class="review-comment">{{ review.comment }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><p>{{ _('No reviews yet') }}</p></div>
+      {% endif %}
+    </div>
+
+    <div id="skills-tab" class="tab-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:16px;">{{ _('Skills') }}</h3>
+          {% if profile_user.skills %}
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              {% for skill in profile_user.skills %}
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--accent-dim);border-radius:var(--r);font-size:0.8rem;color:var(--accent);">
+                  {{ skill.skill }}
+                  <span style="opacity:0.6;font-size:0.7rem;">{{ skill.level }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state"><p>{{ _('No skills listed') }}</p></div>
+          {% endif %}
+        </div>
+        <div>
+          {% if can_endorse %}
+            <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:16px;">{{ _('Endorse a Skill') }}</h3>
+            <form method="POST" action="/user/{{ profile_user.id }}/endorse">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="form-group">
+                <label class="form-label">{{ _('Skill') }}</label>
+                <input type="text" name="skill" placeholder="{{ _('e.g. Python, React, Project Management') }}" required>
+              </div>
+              <button type="submit" class="btn-submit">{{ _('Endorse Skill') }}</button>
+            </form>
+            {% if already_endorsed_skills %}
+              <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);">
+                {{ _('Already endorsed:') }} {{ already_endorsed_skills | join(', ') }}
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="margin-top:32px;">
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:16px;">{{ _('Endorsements Received') }}</h3>
+        {% if profile_user.endorsements_received %}
+          {% set skill_endorsements = {} %}
+          {% for endorsement in profile_user.endorsements_received %}
+            {% if endorsement.skill in skill_endorsements %}
+              {% set _ = skill_endorsements.update({endorsement.skill: skill_endorsements[endorsement.skill] + 1}) %}
+            {% else %}
+              {% set _ = skill_endorsements.update({endorsement.skill: 1}) %}
+            {% endif %}
+          {% endfor %}
+          <div class="sticker-wall">
+            {% set colors = ['#526B91','#C45B5B','#526B91','#526B91','#32836B','#526B91','#526B91','#526B91','#526B91','#32836B'] %}
+            {% for skill, count in skill_endorsements.items() %}
+              {% set ci = loop.index0 % colors|length %}
+              <div class="endorsement-sticker" style="--sc:{{ colors[ci] }};">
+                <div class="sticker-ribbon">{{ count }}×</div>
+                <div class="sticker-skill">{{ skill }}</div>
+                <div class="sticker-label">{{ _('endorsed') }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state"><p>{{ _('No endorsements yet') }}</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- PROFILE WALL -->
+    <div class="pv-wall">
+      <div class="pv-wall-head">
+        <h3>{{ _('Wall') }}</h3>
+        <span class="cnt" id="wall-count">{{ wall_comments|length }} {{ _('comments') if wall_comments|length != 1 else _('comment') }}</span>
+      </div>
+      <div class="wall-form">
+        <textarea class="wall-input" id="wall-input" rows="1" placeholder="{{ _('Leave a comment…') }}" onkeydown="wallKey(event)"></textarea>
+        <button class="wall-post" id="wall-post" onclick="postWall()">{{ _('Post') }}</button>
+      </div>
+      <div class="wall-list" id="wall-list"></div>
+    </div>
+
+  {% endif %}
+  </div>
+{% endblock %}
+
+{% block extra_script %}
+<script nonce="{{ csp_nonce }}">
+function switchTab(e, tabName) {
+  e.preventDefault();
+  document.querySelectorAll('.tab-content').forEach(function(tab) { tab.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+  document.getElementById(tabName).classList.add('active');
+  e.target.classList.add('active');
+}
+
+document.querySelectorAll('.rating-btn').forEach(function(btn) {
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    var rating = btn.dataset.rating;
+    document.getElementById('rating-input').value = rating;
+    document.querySelectorAll('.rating-btn').forEach(function(b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+  });
+});
+
+/* ── PROFILE WALL ── */
+var PROFILE_ID = {{ profile_user.id }};
+var WALL = {{ wall_comments | tojson }};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escA(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+function wallCommentHtml(c){
+  var av = c.author_avatar ? '<img src="'+escA(c.author_avatar)+'" alt="">' : esc(c.author_initials);
+  var actions = '<button class="wc-act like'+(c.liked?' liked':'')+'" onclick="likeWall('+c.id+',this)">'+
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="'+(c.liked?'currentColor':'none')+'" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>'+
+      '<span class="lc">'+(c.likes||0)+'</span></button>';
+  if(!c.can_delete){
+    actions += '<button class="wc-act" onclick="reportWall('+c.id+')">{{ _('Report') }}</button>';
+  }else{
+    actions += '<button class="wc-act del" onclick="deleteWall('+c.id+',this)">{{ _('Delete') }}</button>';
+  }
+  return '<div class="wc" id="wc-'+c.id+'">'+
+    '<a class="wc-av" href="/user/'+c.author_id+'">'+av+'</a>'+
+    '<div class="wc-main">'+
+      '<div class="wc-top"><a class="wc-name" href="/user/'+c.author_id+'">'+esc(c.author_name)+'</a><span class="wc-time">'+esc(c.time)+'</span></div>'+
+      '<div class="wc-body">'+esc(c.body)+'</div>'+
+      '<div class="wc-actions">'+actions+'</div>'+
+    '</div></div>';
+}
+
+function renderWall(){
+  var list=document.getElementById('wall-list');
+  if(!WALL.length){list.innerHTML='<div class="wall-empty">{{ _('No comments yet. Be the first to say hi.') }}</div>';return;}
+  list.innerHTML=WALL.map(wallCommentHtml).join('');
+}
+function updateWallCount(){
+  var el=document.getElementById('wall-count');
+  el.textContent=WALL.length+' '+(WALL.length===1?'{{ _('comment') }}':'{{ _('comments') }}');
+}
+
+function wallKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();postWall();} }
+
+async function postWall(){
+  var input=document.getElementById('wall-input');
+  var body=input.value.trim();
+  if(!body)return;
+  var btn=document.getElementById('wall-post');
+  btn.disabled=true;
+  try{
+    var r=await fetch('/user/'+PROFILE_ID+'/wall',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:body})});
+    var d=await r.json();
+    if(d.id){WALL.unshift(d);input.value='';input.style.height='auto';renderWall();updateWallCount();}
+    else{showToast(d.error||'Could not post.','error');}
+  }catch(e){showToast('Network error.','error');}
+  btn.disabled=false;
+}
+
+async function likeWall(id,el){
+  try{
+    var r=await fetch('/wall/'+id+'/like',{method:'POST'});
+    if(!r.ok) return;
+    var d=await r.json();
+    el.classList.toggle('liked',d.liked);
+    el.querySelector('.lc').textContent=d.likes;
+    el.querySelector('svg').setAttribute('fill',d.liked?'currentColor':'none');
+    var c=WALL.find(function(x){return x.id===id;}); if(c){c.liked=d.liked;c.likes=d.likes;}
+  }catch(e){}
+}
+
+async function deleteWall(id,el){
+  if(!await pbConfirm({title:'Delete this comment?',message:'This removes it from the wall.',confirmText:'Delete',danger:true}))return;
+  try{
+    var r=await fetch('/wall/'+id+'/delete',{method:'POST'});
+    var d=await r.json();
+    if(d.ok){var node=document.getElementById('wc-'+id);if(node)node.remove();WALL=WALL.filter(function(x){return x.id!==id;});updateWallCount();if(!WALL.length)renderWall();}
+    else{showToast(d.error||'Could not delete.','error');}
+  }catch(e){showToast('Network error.','error');}
+}
+
+async function reportWall(id){
+  if(!await pbConfirm({title:'Report this comment?',message:'Our team will review it.',confirmText:'Report',danger:true}))return;
+  try{
+    var r=await fetch('/wall/'+id+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:'Inappropriate'})});
+    var d=await r.json();
+    showToast(d.ok?'Reported. Thank you.':(d.error||'Could not report.'), d.ok?'success':'error');
+  }catch(e){showToast('Network error.','error');}
+}
+
+if(document.getElementById('wall-list')){renderWall();}
+</script>
+{% endblock %}

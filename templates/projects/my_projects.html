@@ -1,0 +1,162 @@
+{% extends 'base_app.html' %}
+{% block title %}SkillGrid — My Projects{% endblock %}
+
+{% block extra_style %}
+<style nonce="{{ csp_nonce }}">
+.main{padding:40px 48px;position:relative;z-index:2;}
+
+.projects-list{display:flex;flex-direction:column;gap:24px;}
+.project-section{background:linear-gradient(155deg,rgba(255,255,255,0.05),rgba(255,255,255,0.012));border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:24px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .3s,box-shadow .35s;position:relative;overflow:hidden;}
+.project-section::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(124,155,255,0.55),transparent);opacity:.5;}
+.project-section:hover{border-color:rgba(124,155,255,0.25);box-shadow:0 14px 40px rgba(0,0,0,0.3),0 0 30px rgba(124,155,255,0.06);}
+.joined-card{background:linear-gradient(155deg,rgba(255,255,255,0.05),rgba(255,255,255,0.012));border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:16px;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .4s;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
+.joined-card:hover{border-color:rgba(124,155,255,0.35);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.4),0 0 28px rgba(124,155,255,0.1);}
+.project-heading{display:flex;justify-content:space-between;align-items:start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.project-title{font-family:'DM Serif Display',serif;font-size:1.1rem;font-weight:400;max-width:300px;}
+.project-status{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px;background:var(--accent-dim);color:var(--accent);}
+.project-desc{font-size:0.82rem;color:var(--text);line-height:1.6;margin-bottom:16px;}
+.applications{margin-top:20px;}
+.app-label{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text);margin-bottom:12px;}
+.app-list{display:flex;flex-direction:column;gap:10px;}
+.app-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--bg3);border-left:2px solid var(--accent);border-radius:4px;}
+.app-applicant{flex:1;min-width:0;}
+.app-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+.app-name{font-size:0.85rem;color:var(--text);font-weight:500;}
+.app-email{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--text);}
+.fit-badge{display:inline-flex;align-items:baseline;gap:3px;font-family:'DM Mono',monospace;
+  font-size:0.62rem;letter-spacing:0.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;
+  border:1px solid rgba(124,155,255,0.25);background:rgba(124,155,255,0.1);color:var(--accent);white-space:nowrap;}
+.fit-badge b{font-family:'DM Serif Display',serif;font-size:0.9rem;letter-spacing:0;}
+.fit-badge.mid{border-color:rgba(74,127,165,0.3);background:rgba(74,127,165,0.1);color:#526B91;}
+.fit-badge.low{border-color:var(--border);background:rgba(255,255,255,0.03);color:var(--muted);}
+.fit-reasons{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--muted);
+  letter-spacing:0.02em;margin-top:5px;line-height:1.5;}
+.app-actions{display:flex;gap:8px;}
+.btn-sm{padding:6px 12px;border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.68rem;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.2s;}
+.btn-accept{background:linear-gradient(110deg,var(--accent) 0%,var(--violet,#526B91) 45%,var(--coral,#C45B5B) 100%);color:#fff;}
+.btn-accept:hover{background:#526B91;}
+.btn-reject{background:rgba(192,57,43,0.2);color:#C45B5B;border:1px solid rgba(192,57,43,0.3);}
+.btn-reject:hover{background:rgba(192,57,43,0.3);}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-title{font-family:'DM Serif Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:8px;}
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-title">{{ _('My Projects') }}</div>
+    <div class="page-sub">{{ _('Manage your projects and review applications') }}</div>
+  </div>
+
+  <div class="projects-list">
+    <!-- OWNED PROJECTS -->
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:16px;">{{ _('My Projects (Owner)') }}</h2>
+      {% if owned_projects_with_apps %}
+        {% for item in owned_projects_with_apps %}
+          <div class="project-section" style="margin-bottom:12px;">
+            <div class="project-heading">
+              <div>
+                <a href="/project/{{ item.project.id }}" style="text-decoration:none;color:var(--text);">
+                  <div class="project-title">{{ item.project.title }}</div>
+                </a>
+                {% if item.project.status == 'open' %}
+                  <div class="project-status" style="background:rgba(90,138,106,0.15);color:#7ab890;">{{ _('OPEN') }}</div>
+                {% elif item.project.status == 'closed' %}
+                  <div class="project-status" style="background:rgba(74,127,165,0.15);color:#526B91;">{{ _('CLOSED') }}</div>
+                {% elif item.project.status == 'completed' %}
+                  <div class="project-status" style="background:rgba(124,155,255,0.12);color:#526B91;">{{ _('COMPLETED') }}</div>
+                {% else %}
+                  <div class="project-status">{{ item.project.status | upper }}</div>
+                {% endif %}
+              </div>
+              {% if item.project.deadline %}
+                <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);">{{ _('Due') }} {{ item.project.deadline.strftime('%b %d, %Y') }}</div>
+              {% endif %}
+            </div>
+
+            <div class="project-desc">{{ item.project.description[:150] }}{% if item.project.description|length > 150 %}...{% endif %}</div>
+
+            {% if item.pending_apps %}
+              <div class="applications">
+                <div class="app-label">{{ item.pending_apps|length }} {{ _('Pending Application(s)') }}</div>
+                <div class="app-list">
+                  {% for entry in item.pending_apps %}
+                    {% set app = entry.app %}
+                    {% set fit = entry.fit %}
+                    <div class="app-item">
+                      <div class="app-applicant">
+                        <div class="app-name-row">
+                          <span class="app-name">{{ app.applicant.first_name }} {{ app.applicant.last_name }}</span>
+                          {% if fit.percent is not none %}
+                            <span class="fit-badge{% if fit.percent < 35 %} low{% elif fit.percent < 65 %} mid{% endif %}"
+                                  title="{{ fit.reasons | join(', ') }}"><b>{{ fit.percent }}%</b> {{ _('fit') }}</span>
+                          {% endif %}
+                        </div>
+                        <div class="app-email">{{ _('Applicant') }}</div>
+                        {% if fit.reasons %}
+                          <div class="fit-reasons">{{ fit.reasons | join(' · ') }}</div>
+                        {% endif %}
+                      </div>
+                      <div class="app-actions">
+                        <form method="POST" action="/applications/{{ app.id }}/accept" style="margin:0;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn-sm btn-accept">{{ _('Accept') }}</button>
+                        </form>
+                        <form method="POST" action="/applications/{{ app.id }}/reject" style="margin:0;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn-sm btn-reject">{{ _('Reject') }}</button>
+                        </form>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% else %}
+              <div style="color:var(--muted);font-size:0.82rem;padding-top:12px;border-top:1px solid var(--border);">{{ _('No pending applications') }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <div class="empty-title">{{ _('No projects yet') }}</div>
+          <p style="color:var(--soft);font-size:0.85rem;margin-bottom:20px;">{{ _('Start by posting your first project') }}</p>
+          <a href="/post-project-page" class="btn-gold">+ {{ _('Post a project') }}</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- JOINED PROJECTS -->
+    <div style="margin-top:32px;padding-top:32px;border-top:1px solid var(--border);">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:16px;">{{ _("Projects I'm In") }}</h2>
+      {% if joined_projects %}
+        <div class="fx-stagger" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:12px;">
+          {% for project in joined_projects %}
+            <a href="/project/{{ project.id }}" style="text-decoration:none;color:inherit;">
+              <div class="joined-card">
+                <div style="font-weight:600;margin-bottom:6px;color:var(--text);">{{ project.title }}</div>
+                <div style="font-size:0.75rem;color:var(--soft);margin-bottom:8px;line-height:1.4;">{{ project.description[:80] }}...</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:var(--muted);">
+                  <span>{{ project.course or _('Personal') }}</span>
+                  {% if project.status == 'open' %}
+                    <span style="background:rgba(90,138,106,0.15);color:#7ab890;padding:2px 6px;border-radius:3px;font-family:'DM Mono',monospace;">{{ _('open') }}</span>
+                  {% elif project.status == 'closed' %}
+                    <span style="background:rgba(74,127,165,0.15);color:#526B91;padding:2px 6px;border-radius:3px;font-family:'DM Mono',monospace;">{{ _('closed') }}</span>
+                  {% elif project.status == 'completed' %}
+                    <span style="background:var(--accent-dim);color:var(--accent);padding:2px 6px;border-radius:3px;font-family:'DM Mono',monospace;">{{ _('completed') }}</span>
+                  {% else %}
+                    <span style="background:var(--accent-dim);color:var(--accent);padding:2px 6px;border-radius:3px;font-family:'DM Mono',monospace;">{{ project.status }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty" style="padding:20px;">
+          <p style="color:var(--soft);font-size:0.85rem;">{{ _("You haven't joined any projects yet") }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

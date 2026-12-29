@@ -1,0 +1,235 @@
+{% extends 'base_app.html' %}
+{% block title %}SkillGrid — My Profile{% endblock %}
+
+{% block extra_style %}
+<style nonce="{{ csp_nonce }}">
+.main{margin-left:220px;flex:1;position:relative;z-index:2;}
+
+/* COVER */
+.cover{height:180px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0A1024,#111B3E,#080D1E);}
+.cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 20% 50%,rgba(124,155,255,0.1) 0%,transparent 60%),radial-gradient(ellipse 50% 70% at 80% 30%,rgba(192,57,43,0.07) 0%,transparent 60%);}
+.cover::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(124,155,255,0.04) 39px,rgba(124,155,255,0.04) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(124,155,255,0.04) 39px,rgba(124,155,255,0.04) 40px);}
+
+/* PROFILE HEADER */
+.ph{padding:0 40px 28px;position:relative;border-bottom:1px solid var(--border);}
+.avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#526B91);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:500;color:var(--bg);border:3px solid var(--bg);position:absolute;top:-40px;}
+.ph-info{padding-top:48px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.ph-info h1{font-family:'DM Serif Display',serif;font-size:1.8rem;font-weight:400;letter-spacing:-0.02em;}
+.ph-sub{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.06em;color:var(--text);text-transform:uppercase;margin-top:4px;}
+.ph-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+
+/* STATS BAR */
+.stats-bar{display:flex;border-bottom:1px solid var(--border);}
+.sbi{flex:1;padding:18px 28px;border-right:1px solid var(--border);cursor:default;transition:background 0.18s;}
+.sbi:last-child{border-right:none;}
+.sbi:hover{background:rgba(255,255,255,0.02);}
+.sbi-n{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:400;color:var(--accent);}
+.sbi-l{font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);margin-top:2px;}
+
+/* CONTENT */
+.content{display:grid;grid-template-columns:1fr 320px;}
+.cl{padding:28px 36px;border-right:1px solid var(--border);}
+.cr{padding:28px 24px;}
+.sec{margin-bottom:32px;}
+.sec-title{font-family:'DM Serif Display',serif;font-size:0.95rem;font-weight:400;margin-bottom:14px;display:flex;align-items:center;gap:10px;letter-spacing:-0.01em;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.skill-chip{display:inline-flex;align-items:center;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--soft);margin:3px;transition:all 0.18s;letter-spacing:0.02em;}
+.skill-chip:hover{border-color:rgba(124,155,255,0.25);color:var(--text);}
+
+.proj-row{display:flex;align-items:center;gap:14px;padding:13px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;transition:border-color 0.18s;}
+.proj-row:hover{border-color:rgba(124,155,255,0.2);}
+.proj-bar{width:3px;height:32px;border-radius:2px;background:var(--accent);flex-shrink:0;}
+.proj-bar-blue{background:var(--blue);}
+.proj-row-info{flex:1;}
+.proj-row-title{font-family:'DM Serif Display',serif;font-size:0.88rem;margin-bottom:3px;}
+.proj-row-meta{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--muted);letter-spacing:0.02em;}
+
+.fb-card{padding:14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;}
+.fb-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fb-av{width:26px;height:26px;border-radius:50%;background:rgba(124,155,255,0.15);border:1px solid rgba(124,155,255,0.2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--accent);}
+.fb-name{font-size:0.82rem;font-weight:500;}
+.fb-date{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--muted);margin-left:auto;}
+.fb-stars{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);margin-bottom:5px;letter-spacing:0.1em;}
+.fb-text{font-size:0.82rem;color:var(--soft);line-height:1.65;}
+
+.rating-big{font-family:'DM Mono',monospace;font-size:3rem;font-weight:400;color:var(--accent);line-height:1;}
+.rating-stars{font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent);margin:4px 0;letter-spacing:0.15em;}
+.rating-sub{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);letter-spacing:0.04em;}
+
+.badge-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;transition:border-color 0.18s;}
+.badge-card:hover{border-color:rgba(124,155,255,0.2);}
+.badge-mark{width:28px;height:28px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(124,155,255,0.2);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-style:italic;font-size:0.85rem;color:var(--accent);flex-shrink:0;}
+.badge-card-name{font-family:'DM Serif Display',serif;font-size:0.88rem;font-weight:400;}
+.badge-card-desc{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--muted);margin-top:2px;}
+.badge-earned{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--accent);margin-left:auto;letter-spacing:0.04em;}
+
+.interest-tag{display:inline-block;padding:5px 12px;border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.7rem;background:var(--accent-dim);border:1px solid rgba(124,155,255,0.15);color:var(--accent);margin:3px;letter-spacing:0.03em;}
+
+.sticker-wall{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+.endorsement-sticker{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:90px;min-height:76px;background:var(--bg);border:2px solid var(--sc);border-radius:12px;padding:16px 8px 8px;text-align:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 12%,transparent),0 4px 14px rgba(0,0,0,0.4);transition:transform 0.2s,box-shadow 0.2s;cursor:default;}
+.endorsement-sticker:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 22%,transparent),0 10px 22px rgba(0,0,0,0.5);}
+.sticker-ribbon{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--sc);color:#111;font-family:'DM Mono',monospace;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.sticker-skill{font-family:'DM Serif Display',serif;font-size:0.76rem;color:var(--sc);font-weight:600;line-height:1.3;word-break:break-word;margin-bottom:3px;}
+.sticker-label{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+
+/* PROFILE COMPLETION */
+.pc-card{margin:22px 40px 0;padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:14px;}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.pc-title{font-family:'DM Serif Display',serif;font-size:0.95rem;}
+.pc-pct{font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:500;color:var(--accent);}
+.pc-track{height:8px;border-radius:99px;background:rgba(255,255,255,0.07);overflow:hidden;}
+.pc-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#526B91);transition:width 0.7s cubic-bezier(.16,1,.3,1);}
+.pc-items{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+.pc-item{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--soft);text-decoration:none;padding:5px 11px;border:1px solid var(--border);border-radius:99px;transition:all 0.18s;}
+.pc-item:hover{color:var(--accent);border-color:rgba(124,155,255,0.4);}
+@media(max-width:768px){.pc-card{margin:18px 20px 0;}}
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="cover" style="{{ banner_style(user.banner_url) }}"></div>
+  <div class="ph">
+    <div class="avatar-big" style="overflow:hidden;">
+      {% if user.avatar_url %}
+        <img src="{{ user.avatar_url }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">
+      {% else %}
+        {{ user.first_name[0] }}{{ user.last_name[0] }}
+      {% endif %}
+    </div>
+    <div class="ph-info">
+      <div>
+        <h1>{{ user.first_name }} {{ user.last_name }}</h1>
+        <div class="ph-sub">{{ user.department or '' }} · {{ user.role.upper() }}</div>
+        {% if user.role != 'admin' %}<div class="ph-tags">{% for i in user.interest_tags %}<span class="tag">{{ i.tag }}</span>{% endfor %}</div>{% endif %}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="/edit-profile" class="btn-ghost">{{ _('Edit Profile') }}</a>
+        {% if user.role != 'admin' %}<a href="/post-project-page" class="btn-gold">+ {{ _('Post Project') }}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if user.role != 'admin' %}
+  <div class="stats-bar">
+    <div class="sbi"><div class="sbi-n">{{ completed_projects|length }}</div><div class="sbi-l">{{ _('Completed') }}</div></div>
+    <div class="sbi"><div class="sbi-n" style="color:var(--blue);">{{ active_projects|length }}</div><div class="sbi-l">{{ _('Active') }}</div></div>
+    <div class="sbi"><div class="sbi-n">{{ avg_rating if avg_rating else '—' }}</div><div class="sbi-l">{{ _('Avg Rating') }}</div></div>
+    <div class="sbi"><div class="sbi-n" style="color:var(--soft);">{{ endorsements|length }}</div><div class="sbi-l">{{ _('Endorsements') }}</div></div>
+    <div class="sbi"><div class="sbi-n" style="color:var(--soft);">{{ badges|length }}</div><div class="sbi-l">{{ _('Badges') }}</div></div>
+  </div>
+  {% endif %}
+
+  {% if user.role != 'admin' and completion_pct < 100 %}
+  <div class="pc-card">
+    <div class="pc-top">
+      <div class="pc-title">{{ _('Complete your profile') }}</div>
+      <div class="pc-pct">{{ completion_pct }}%</div>
+    </div>
+    <div class="pc-track"><div class="pc-fill" style="width:{{ completion_pct }}%;"></div></div>
+    <div class="pc-items">
+      {% for it in completion_items if not it.done %}
+        <a href="{{ it.link }}" class="pc-item">+ {{ _(it.label) }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="content">
+    {% if user.role != 'admin' %}
+    <div class="cl">
+      <div class="sec">
+        <div class="sec-title">{{ _('Skills') }}</div>
+        {% if user.skills %}{% for s in user.skills %}<span class="skill-chip">{{ s.skill }}</span>{% endfor %}
+        {% else %}<p class="empty">{{ _('No skills added yet.') }}</p>{% endif %}
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">{{ _('Project History') }}</div>
+        {% for m in completed_projects %}
+        <div class="proj-row"><div class="proj-bar"></div><div class="proj-row-info"><div class="proj-row-title">{{ m.project.title }}</div><div class="proj-row-meta">{{ m.project.course or _('Personal') }} · {{ _('Completed') }}</div></div><div class="status status-done">{{ _('Done') }}</div></div>
+        {% endfor %}
+        {% for m in active_projects %}
+        <div class="proj-row"><div class="proj-bar proj-bar-blue"></div><div class="proj-row-info"><div class="proj-row-title">{{ m.project.title }}</div><div class="proj-row-meta">{{ m.project.course or _('Personal') }} · {{ _('In Progress') }}</div></div><div class="status status-active">{{ _('Active') }}</div></div>
+        {% endfor %}
+        {% if not completed_projects and not active_projects %}<p class="empty">{{ _('No projects yet.') }} <a href="/projects-page">{{ _('Browse open projects →') }}</a></p>{% endif %}
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">{{ _('Feedback Received') }}</div>
+        {% if feedbacks %}
+          {% for fb in feedbacks %}
+          <div class="fb-card">
+            <div class="fb-head">
+              <div class="fb-av">{{ fb.giver.first_name[0] if fb.giver else '?' }}</div>
+              <div><div class="fb-name">{{ fb.giver.first_name ~ ' ' ~ fb.giver.last_name if fb.giver else 'Unknown' }}</div><div style="font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--muted);">{{ _('Instructor') if fb.is_instructor_rating else _('Peer') }}</div></div>
+              <div class="fb-date">{{ fb.created_at.strftime('%b %Y') if fb.created_at else '' }}</div>
+            </div>
+            <div class="fb-stars">{{ '&#9733;' * fb.rating }}{{ '&#9734;' * (5 - fb.rating) }}</div>
+            <div class="fb-text">{{ fb.comment or _('No comment left.') }}</div>
+          </div>
+          {% endfor %}
+        {% else %}<p class="empty">{{ _('No feedback yet.') }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="cr">
+      <div class="sec">
+        <div class="sec-title">{{ _('Rating') }}</div>
+        <div class="rating-big">{{ avg_rating if avg_rating else '—' }}</div>
+        <div class="rating-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <div class="rating-sub">{{ feedbacks|length }} {{ _('peer review(s)') }}</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">{{ _('Badges') }}</div>
+        {% if badges %}
+          {% for b in badges %}
+          <div class="badge-card"><div class="badge-mark">*</div><div><div class="badge-card-name">{{ b.name }}</div><div class="badge-card-desc">{{ b.description }}</div></div><div class="badge-earned">{{ _('Earned') }}</div></div>
+          {% endfor %}
+        {% else %}<p class="empty">{{ _('Complete projects to earn badges.') }}</p>{% endif %}
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">{{ _('Endorsements') }}</div>
+        {% if endorsements %}
+          {% set skill_map = {} %}
+          {% for e in endorsements %}
+            {% if e.skill in skill_map %}
+              {% set _ = skill_map.update({e.skill: skill_map[e.skill] + 1}) %}
+            {% else %}
+              {% set _ = skill_map.update({e.skill: 1}) %}
+            {% endif %}
+          {% endfor %}
+          {% set colors = ['#526B91','#C45B5B','#526B91','#526B91','#32836B','#526B91','#526B91','#526B91','#526B91','#32836B'] %}
+          <div class="sticker-wall">
+            {% for skill, count in skill_map.items() %}
+              {% set ci = loop.index0 % colors|length %}
+              <div class="endorsement-sticker" style="--sc:{{ colors[ci] }};">
+                <div class="sticker-ribbon">{{ count }}×</div>
+                <div class="sticker-skill">{{ skill }}</div>
+                <div class="sticker-label">{{ _('endorsed') }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty">{{ _('No endorsements yet.') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">{{ _('Interests') }}</div>
+        {% if user.interest_tags %}{% for i in user.interest_tags %}<span class="interest-tag">{{ i.tag }}</span>{% endfor %}
+        {% else %}<p class="empty">{{ _('No interest tags.') }}</p>{% endif %}
+      </div>
+
+      {% if user.bio %}
+      <div class="sec">
+        <div class="sec-title">{{ _('About') }}</div>
+        <div style="font-size:0.84rem;color:var(--soft);line-height:1.75;">{{ user.bio }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

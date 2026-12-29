@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html class="light-mode" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include '_favicon.html' %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>SkillGrid — Sign In</title>
+<meta name="description" content="Sign in or create your free SkillGrid account to find university project teammates matched to your skills.">
+<link rel="canonical" href="https://project-buddy-pb.onrender.com/auth/login">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style nonce="{{ csp_nonce }}">
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scrollbar-gutter: stable; overflow-y: scroll; }
+  :root{
+  color-scheme:dark;
+    --bg: #060B1A; --bg2: #0B1430; --bg3: #13204A; --coral:#C45B5B; --coral-hi:#C45B5B; --coral-lo:rgba(255,107,107,0.14); --card: rgba(255,255,255,0.03);
+    --card-h: rgba(255,255,255,0.085); --accent: #526B91; --accent-dim: rgba(124,155,255,0.12);
+    --red: #C45B5B; --text: #EEF1FF; --muted: #9AA3CC; --soft: #526B91;
+    --border: rgba(255,255,255,0.06); --r: 8px;
+  }
+  html.light-mode{color-scheme:light;--bg:#ffffff;--bg2:#EAEEFB;--bg3:#E0E6F8;--card:rgba(0,0,0,0.03);--card-h:rgba(0,0,0,0.06);--accent:#526B91;--accent-dim:rgba(70,88,200,0.12);--red:#C45B5B;--text:#13162A;--muted:#7E839C;--soft:#474C66;--border:rgba(0,0,0,0.1);}
+  html.light-mode input[type=text],html.light-mode input[type=email],html.light-mode input[type=password],html.light-mode input[type=date],html.light-mode input[type=number],html.light-mode input[type=search],html.light-mode input[type=url],html.light-mode textarea,html.light-mode select{background:rgba(0,0,0,0.04);}
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; overflow-x: hidden; }
+
+  /* AURORA AMBIENT (matches landing page) */
+  .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .aurora i{position:absolute;display:block;border-radius:48% 52% 60% 40%/55% 45% 55% 45%;filter:blur(72px);mix-blend-mode:screen;opacity:.5;will-change:transform,opacity;}
+  .aurora .a1{width:70vw;height:60vh;left:-12vw;top:-10vh;background:radial-gradient(circle at 40% 40%,rgba(124,155,255,.6),transparent 68%);animation:au1 27s ease-in-out infinite;}
+  .aurora .a2{width:62vw;height:58vh;right:-10vw;top:14vh;background:radial-gradient(circle at 50% 50%,rgba(167,139,255,.55),transparent 70%);animation:au2 33s ease-in-out infinite;}
+  .aurora .a3{width:66vw;height:56vh;left:8vw;bottom:-14vh;background:radial-gradient(circle at 50% 50%,rgba(255,107,107,.42),transparent 70%);animation:au3 30s ease-in-out infinite;}
+  @keyframes au1{0%,100%{transform:translate(0,0) scale(1) rotate(0deg);}50%{transform:translate(13vw,9vh) scale(1.22) rotate(18deg);}}
+  @keyframes au2{0%,100%{transform:translate(0,0) scale(1.1) rotate(0deg);}50%{transform:translate(-11vw,7vh) scale(.9) rotate(-16deg);}}
+  @keyframes au3{0%,100%{transform:translate(0,0) scale(1) rotate(0deg);}50%{transform:translate(9vw,-7vh) scale(1.26) rotate(14deg);}}
+  html.light-mode .aurora{opacity:.5;}
+  @media(prefers-reduced-motion:reduce){.aurora i{animation:none;}}
+  .right{position:relative;z-index:1;}
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(124,155,255,0.2); border-radius: 99px; }
+  ::selection { background: rgba(124,155,255,0.2); color: var(--text); }
+
+  /* LEFT PANEL */
+  .left {
+    width: 480px; flex-shrink: 0;
+    background: var(--bg2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 40px;
+    position: relative; overflow: hidden;
+  }
+  .left::before {
+    content: ''; position: absolute; bottom: -100px; left: -100px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: var(--accent); filter: blur(100px); opacity: 0.04;
+  }
+  .left::after {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: var(--red); filter: blur(80px); opacity: 0.04;
+  }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-family: 'DM Serif Display', serif; font-size: 1.1rem; font-weight: 400; letter-spacing: 0.01em; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .left-content { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
+  .left-content h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; font-weight: 400; line-height: 1.2; margin-bottom: 16px; letter-spacing: -0.02em; }
+  .left-content p { color: var(--soft); font-size: 0.88rem; line-height: 1.7; max-width: 320px; }
+  .left-features { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .left-feat { display: flex; align-items: flex-start; gap: 12px; }
+  .lf-icon { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: var(--accent); flex-shrink: 0; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; }
+  .lf-text { font-size: 0.82rem; color: var(--soft); font-weight: 400; line-height: 1.5; }
+  .left-quote {
+    margin-top: 40px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    position: relative; z-index: 1;
+  }
+  .left-quote p { font-size: 0.85rem; color: var(--soft); line-height: 1.7; font-style: italic; }
+  .left-quote-author { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+  .quote-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: var(--accent); }
+  .quote-name { font-size: 0.78rem; font-weight: 500; color: var(--text); }
+  .quote-role { font-size: 0.72rem; color: var(--muted); }
+
+  /* RIGHT PANEL */
+  .right { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .auth-box { width: 100%; max-width: 440px; }
+  .auth-tabs { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 4px; margin-bottom: 32px; }
+  .auth-tab {
+    flex: 1; padding: 10px; text-align: center; border-radius: 6px;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    color: var(--soft); border: none; background: transparent; font-family: 'Inter', sans-serif; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .auth-tab.active { background: var(--accent); color: var(--bg); }
+  .auth-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; font-weight: 400; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .auth-sub { color: var(--soft); font-size: 0.82rem; margin-bottom: 28px; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 0.76rem; font-weight: 500; color: var(--soft); margin-bottom: 7px; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  /* FORM ELEMENTS */
+input[type=text],input[type=email],input[type=password],input[type=date],
+input[type=number],input[type=search],input[type=url],textarea,select{
+  width:100%;padding:11px 14px;background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);font-family:'Inter',sans-serif;font-size:0.88rem;
+  outline:none;transition:border-color 0.18s,box-shadow 0.18s;
+  appearance:none;-webkit-appearance:none;}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,
+input[type=date]:focus,input[type=number]:focus,input[type=search]:focus,
+input[type=url]:focus,textarea:focus,select:focus{
+  border-color:rgba(124,155,255,0.4);box-shadow:0 0 0 3px rgba(124,155,255,0.07);}
+::placeholder{color:var(--muted);opacity:1;}
+textarea{resize:vertical;min-height:100px;line-height:1.6;}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6a64' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .input-hint { font-size: 0.72rem; color: var(--muted); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+  /* INTEREST TAGS */
+  .tags-label { font-size: 0.76rem; font-weight: 500; color: var(--soft); margin-bottom: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  .tags-hint { font-size: 0.72rem; color: var(--muted); margin-bottom: 12px; font-family: 'DM Mono', monospace; }
+  .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+  .tag-search { width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.82rem; outline: none; transition: border-color 0.2s; }
+  .tag-search:focus { border-color: rgba(124,155,255,0.35); }
+  .tag-group { width: 100%; }
+  .tag-group.hidden { display: none; }
+  .tag-cat { font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+  .tag-cat-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .interest-tag.hidden { display: none; }
+  .interest-tag {
+    padding: 8px 12px; border-radius: var(--r); font-size: 0.76rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; border: 1px solid var(--border);
+    background: var(--card); color: var(--soft); user-select: none; font-family: 'DM Mono', monospace;
+  }
+  .interest-tag:hover { border-color: rgba(124,155,255,0.2); color: var(--text); }
+  .interest-tag.selected { background: var(--accent-dim); border-color: rgba(124,155,255,0.3); color: var(--accent); }
+  .selected-count { font-size: 0.72rem; color: var(--muted); margin-top: 10px; font-family: 'DM Mono', monospace; }
+  .selected-count span { color: var(--accent); font-weight: 600; }
+
+  /* STEP INDICATOR */
+  .step-indicator { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; border: 1px solid var(--border); color: var(--muted); transition: all 0.3s; font-family: 'DM Mono', monospace; }
+  .step-dot.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .step-dot.done { background: rgba(124,155,255,0.15); color: var(--accent); border-color: rgba(124,155,255,0.3); }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+  .step-line.done { background: rgba(124,155,255,0.2); }
+
+  /* BTN-12 */
+  .btn-12,.btn-12 *,.btn-12 :after,.btn-12 :before,.btn-12:after,.btn-12:before{border:0 solid;box-sizing:border-box;}
+  .btn-12{-webkit-tap-highlight-color:transparent;background-color:#070C1C;background-image:none;color:var(--text);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.76rem;font-weight:700;line-height:1.5;margin:0;-webkit-mask-image:-webkit-radial-gradient(#000,#fff);padding:0;text-transform:uppercase;letter-spacing:0.08em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;-webkit-appearance:button;}
+  .btn-12{border-radius:99rem;border:2px solid rgba(255,255,255,0.1);overflow:hidden;padding:0.8rem 2rem;position:relative;margin-top:8px;}
+  .btn-12 span{mix-blend-mode:difference;}
+  .btn-12:after,.btn-12:before{background:linear-gradient(90deg,#fff 25%,transparent 0,transparent 50%,#fff 0,#fff 75%,transparent 0);content:"";inset:0;position:absolute;transform:translateY(var(--progress,100%));transition:transform 0.2s ease;}
+  .btn-12:after{--progress:-100%;background:linear-gradient(90deg,transparent 0,transparent 25%,#fff 0,#fff 50%,transparent 0,transparent 75%,#fff 0);z-index:-1;}
+  .btn-12:hover:after,.btn-12:hover:before{--progress:0;}
+  .btn-12-gold{background-color:var(--accent);color:#070C1C;border-color:rgba(124,155,255,0.3);}
+  .btn-12-gold span{mix-blend-mode:normal;color:#070C1C;}
+  .btn-12-gold:after,.btn-12-gold:before{background:linear-gradient(90deg,rgba(0,0,0,0.38) 25%,transparent 0,transparent 50%,rgba(0,0,0,0.38) 0,rgba(0,0,0,0.38) 75%,transparent 0);}
+  .btn-12-gold:after{background:linear-gradient(90deg,transparent 0,transparent 25%,rgba(0,0,0,0.38) 0,rgba(0,0,0,0.38) 50%,transparent 0,transparent 75%,rgba(0,0,0,0.38) 0);}
+  .btn-12-full{width:100%;}
+  .btn-submit {
+    width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: var(--r);
+    color: #070C1C; font-family: 'DM Mono', monospace; font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px; letter-spacing: 0.08em; text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(124,155,255,0.2);
+  }
+  .btn-submit:hover { box-shadow: 0 0 30px rgba(124,155,255,0.35); transform: translateY(-1px); }
+  .btn-back {
+    width: 100%; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    color: var(--soft); font-family: 'DM Mono', monospace; font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .btn-back:hover { border-color: rgba(255,255,255,0.12); color: var(--text); }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 0.72rem; font-family: 'DM Mono', monospace; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .auth-link { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace; }
+  .auth-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .auth-link a:hover { opacity: 0.8; }
+  .error-msg { color: #C45B5B; font-size: 0.76rem; margin-top: 5px; display: none; font-family: 'DM Mono', monospace; }
+  .password-wrap { position: relative; }
+  .pw-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+
+  /* panels */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* panels */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* GITHUB 3D BUTTON */
+  .github-btn-wrap { display: flex; justify-content: center; margin-top: 4px; }
+  .github-oauth-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 20px;
+    background: #24292e;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, transform 0.15s;
+    justify-content: center;
+  }
+  .github-oauth-btn:hover { background: #3a3f44; border-color: rgba(255,255,255,0.3); transform: translateY(-1px); }
+  .github-oauth-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+  html.light-mode .github-oauth-btn { background: #24292e; border-color: rgba(0,0,0,0.25); }
+</style>
+<script nonce="{{ csp_nonce }}">if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light-mode');document.addEventListener('DOMContentLoaded',function(){var t=document.getElementById('themeToggle');if(t)t.textContent=document.documentElement.classList.contains('light-mode')?'Dark':'Light';});</script>
+<link rel="stylesheet" href="/static/css/mobile.css?v=4">
+<link rel="stylesheet" href="/static/css/pb-theme.css?v=4">
+<script src="/static/js/pb-theme.js?v=2" defer></script>
+<link rel="stylesheet" href="/static/css/skillgrid.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<a href="#" id="themeToggle" onclick="var h=document.documentElement;h.classList.toggle('light-mode');var l=h.classList.contains('light-mode');localStorage.setItem('theme',l?'light':'dark');this.textContent=l?'Dark':'Light';return false;" style="position:fixed;top:20px;right:20px;z-index:9999;font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.05em;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:7px 14px;border-radius:8px;background:var(--card);transition:all 0.18s;">Light</a>
+
+<div class="left">
+  <a href="/" class="logo" id="auth-logo">
+    Skill<span>Grid</span>
+  </a>
+  <div class="left-content">
+    <h2>{{ _('Build something') }}<br><span style="color:var(--accent)">{{ _('great together.') }}</span></h2>
+    <p>{{ _('Your next great project starts with the right people. Join the collaboration platform built for students who are serious about what they make.') }}</p>
+    <div class="left-features">
+      <div class="left-feat">
+        <div class="lf-icon">01</div>
+        <div class="lf-text">{{ _('5-tag interest matching for personalized recommendations') }}</div>
+      </div>
+      <div class="left-feat">
+        <div class="lf-icon">02</div>
+        <div class="lf-text">{{ _('Build a real reputation with peer ratings and badges') }}</div>
+      </div>
+      <div class="left-feat">
+        <div class="lf-icon">03</div>
+        <div class="lf-text">{{ _('Course-integrated projects from instructors') }}</div>
+      </div>
+    </div>
+    <div class="left-quote">
+      <p>{{ _('"Found an amazing team for my final year project in under 24 hours. The skill matching is actually scary good."') }}</p>
+      <div class="left-quote-author">
+        <div class="quote-avatar">AK</div>
+        <div>
+          <div class="quote-name">Aldin Kušlić</div>
+          <div class="quote-role">{{ _('CS Student · 3rd Year') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="auth-box">
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div style="padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:0.85rem;
+            background:{% if category == 'success' %}rgba(124,155,255,0.1){% else %}rgba(239,68,68,0.1){% endif %};
+            border:1px solid {% if category == 'success' %}rgba(124,155,255,0.3){% else %}rgba(239,68,68,0.3){% endif %};
+            color:{% if category == 'success' %}var(--accent){% else %}#C45B5B{% endif %};">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">{{ _('Log In') }}</button>
+      <button class="auth-tab" onclick="switchTab('register')">{{ _('Create Account') }}</button>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div class="panel active" id="panel-login">
+      <div class="auth-title">{{ _('Welcome back') }} </div>
+      <div class="auth-sub">{{ _('Sign in to your SkillGrid account') }}</div>
+
+      <form method="POST" action="/auth/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label>{{ _('University Email') }}</label>
+          <input type="email" name="email" id="email-login" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>{{ _('Password') }}</label>
+          <div class="password-wrap">
+            <input type="password" name="password" id="pw-login" placeholder="{{ _('Enter your password') }}" autocomplete="current-password">
+            <span class="pw-toggle" onclick="togglePw('pw-login')">&#9679;</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:-8px;margin-bottom:16px;">
+          <a href="{{ url_for('auth.forgot_password') }}" style="font-size:0.8rem;color:var(--accent);text-decoration:none;">{{ _('Forgot password?') }}</a>
+        </div>
+        <button type="submit" class="btn-12 btn-12-gold btn-12-full"><span>{{ _('Sign In') }} →</span></button>
+      </form>
+
+      <div class="divider">{{ _('or') }}</div>
+
+      <div class="github-btn-wrap">
+        <a href="{{ url_for('auth.github_login') }}" class="github-oauth-btn">
+          <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0.297C5.37 0.297 0 5.67 0 12.297C0 17.6 3.438 22.097 8.205 23.682C8.805 23.795 9.025 23.424 9.025 23.105C9.025 22.82 9.015 22.065 9.01 21.065C5.672 21.789 4.968 19.455 4.968 19.455C4.422 18.07 3.633 17.7 3.633 17.7C2.546 16.956 3.717 16.971 3.717 16.971C4.922 17.055 5.555 18.207 5.555 18.207C6.625 20.042 8.364 19.512 9.05 19.205C9.158 18.429 9.467 17.9 9.81 17.6C7.145 17.3 4.344 16.268 4.344 11.67C4.344 10.36 4.809 9.29 5.579 8.45C5.444 8.147 5.039 6.927 5.684 5.274C5.684 5.274 6.689 4.952 8.984 6.504C9.944 6.237 10.964 6.105 11.984 6.099C13.004 6.105 14.024 6.237 14.984 6.504C17.264 4.952 18.269 5.274 18.269 5.274C18.914 6.927 18.509 8.147 18.389 8.45C19.154 9.29 19.619 10.36 19.619 11.67C19.619 16.28 16.814 17.295 14.144 17.59C14.564 17.95 14.954 18.686 14.954 19.81C14.954 21.416 14.939 22.706 14.939 23.096C14.939 23.411 15.149 23.786 15.764 23.666C20.565 22.092 24 17.592 24 12.297C24 5.67 18.627 0.297 12 0.297Z"/>
+          </svg>
+          {{ _('Continue with GitHub') }}
+        </a>
+      </div>
+
+      <div class="auth-link">{{ _("Don't have an account?") }} <a href="#" onclick="switchTab('register')">{{ _('Create one') }}</a> · <a href="/auth/admin-login">{{ _('Admin Login') }}</a></div>
+    </div>
+
+    <!-- REGISTER PANEL -->
+    <div class="panel" id="panel-register">
+      <!-- Step 1: Basic info -->
+      <div class="panel active" id="reg-step-1">
+        <div class="step-indicator">
+          <div class="step-dot active">1</div>
+          <div class="step-line"></div>
+          <div class="step-dot">2</div>
+          <div class="step-line"></div>
+          <div class="step-dot">3</div>
+        </div>
+        <div class="auth-title">{{ _('Create account') }}</div>
+        <div class="auth-sub">{{ _('Step 1 of 3 — Basic information') }}</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ _('First Name') }}</label>
+            <input type="text" id="reg-first-name" placeholder="Şafak">
+          </div>
+          <div class="form-group">
+            <label>{{ _('Last Name') }}</label>
+            <input type="text" id="reg-last-name" placeholder="Sürmeli">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>{{ _('University Email') }}</label>
+          <input type="email" id="reg-email" placeholder="you@example.com">
+          <div class="input-hint">{{ _('Use any valid email address.') }}</div>
+        </div>
+        <div class="form-group">
+          <label>{{ _('Department') }}</label>
+          <select id="reg-department">
+            <option disabled selected>{{ _('Select your department') }}</option>
+            <option>Computer Science</option>
+            <option>Software Engineering</option>
+            <option>Electrical Engineering</option>
+            <option>Business Administration</option>
+            <option>Architecture</option>
+            <option>Law</option>
+            <option>Psychology</option>
+          </select>
+        </div>
+        <button class="btn-submit" onclick="goStep(2)">{{ _('Continue') }} →</button>
+      </div>
+
+      <!-- Step 2: Password -->
+      <div class="panel" id="reg-step-2">
+        <div class="step-indicator">
+          <div class="step-dot done">&#10003;</div>
+          <div class="step-line done"></div>
+          <div class="step-dot active">2</div>
+          <div class="step-line"></div>
+          <div class="step-dot">3</div>
+        </div>
+        <div class="auth-title">{{ _('Set a password') }}</div>
+        <div class="auth-sub">{{ _('Step 2 of 3 — Account security') }}</div>
+        <div class="form-group">
+          <label>{{ _('Password') }}</label>
+          <div class="password-wrap">
+            <input type="password" id="pw-reg" placeholder="{{ _('At least 8 chars, 1 number, 1 symbol') }}">
+            <span class="pw-toggle" onclick="togglePw('pw-reg')">&#9679;</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>{{ _('Confirm Password') }}</label>
+          <div class="password-wrap">
+            <input type="password" id="pw-reg2" placeholder="{{ _('Repeat password') }}">
+            <span class="pw-toggle" onclick="togglePw('pw-reg2')">&#9679;</span>
+          </div>
+        </div>
+        <!-- password strength -->
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <div id="s1" style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:all 0.3s;"></div>
+            <div id="s2" style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:all 0.3s;"></div>
+            <div id="s3" style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:all 0.3s;"></div>
+            <div id="s4" style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:all 0.3s;"></div>
+          </div>
+          <div id="strength-label" style="font-size:0.75rem;color:var(--muted);">{{ _('Enter a password') }}</div>
+        </div>
+        <button class="btn-submit" onclick="goStep(3)">{{ _('Continue') }} →</button>
+        <button class="btn-back" onclick="goStep(1)">← {{ _('Back') }}</button>
+      </div>
+
+      <!-- Step 3: Interests -->
+      <div class="panel" id="reg-step-3">
+        <div class="step-indicator">
+          <div class="step-dot done">&#10003;</div>
+          <div class="step-line done"></div>
+          <div class="step-dot done">&#10003;</div>
+          <div class="step-line done"></div>
+          <div class="step-dot active">3</div>
+        </div>
+        <div class="auth-title">{{ _('Pick your interests') }}</div>
+        <div class="auth-sub">{{ _('Step 3 of 3 — Select exactly 5 areas') }}</div>
+        <div class="tags-hint" style="font-size:0.82rem;color:var(--soft);margin-bottom:14px;">{{ _('These power your project recommendations. Choose wisely — you can update them later.') }}</div>
+        <input type="text" class="tag-search" id="interestSearch" placeholder="{{ _('Search interests — e.g. psychology, finance, robotics…') }}" oninput="filterTags(this.value)" autocomplete="off">
+        <div class="tags-grid" id="interestGrid">
+          {% for cat in INTEREST_CATEGORIES %}
+          <div class="tag-group">
+            <div class="tag-cat">{{ cat.name }}</div>
+            <div class="tag-cat-tags">
+              {% for t in cat.tags %}<div class="interest-tag" onclick="toggleTag(this)">{{ t }}</div>{% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="selected-count"><span id="tagCount">0</span> / 5 {{ _('selected') }}</div>
+        <form method="POST" action="/auth/register" id="registerForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="first_name" id="fn-hidden">
+        <input type="hidden" name="last_name" id="ln-hidden">
+        <input type="hidden" name="email" id="email-reg-hidden">
+        <input type="hidden" name="department" id="dept-hidden">
+        <input type="hidden" name="password" id="pw-hidden">
+        <input type="hidden" name="password_confirm" id="pw2-hidden">
+        <div id="tags-hidden-container"></div>
+        <button type="submit" class="btn-submit" id="finishBtn" style="opacity:0.4;pointer-events:none;" onclick="submitRegister()">{{ _('Create Account') }}</button>
+</form>
+        <p style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);text-align:center;margin-top:10px;">{{ _('By creating an account you agree to our') }} <a href="/privacy" target="_blank" style="color:var(--accent);text-decoration:none;">{{ _('Privacy Policy') }}</a>.</p>
+        <button class="btn-back" onclick="goStep(2)">← {{ _('Back') }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+let selectedTags = 0;
+
+function submitRegister() {
+  document.getElementById('fn-hidden').value = document.getElementById('reg-first-name').value;
+  document.getElementById('ln-hidden').value = document.getElementById('reg-last-name').value;
+  document.getElementById('email-reg-hidden').value = document.getElementById('reg-email').value;
+  document.getElementById('dept-hidden').value = document.getElementById('reg-department').value;
+  document.getElementById('pw-hidden').value = document.getElementById('pw-reg').value;
+  document.getElementById('pw2-hidden').value = document.getElementById('pw-reg2').value;
+  
+  const container = document.getElementById('tags-hidden-container');
+  container.innerHTML = '';
+  document.querySelectorAll('.interest-tag.selected').forEach(tag => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'interest_tags';
+    input.value = tag.textContent.trim();
+    container.appendChild(input);
+  });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('panel-login').classList.toggle('active', tab==='login');
+  document.getElementById('panel-register').classList.toggle('active', tab==='register');
+  var logo = document.getElementById('auth-logo');
+  if (logo) logo.style.display = tab === 'register' ? 'none' : '';
+}
+
+function goStep(n) {
+  if (n === 2) {
+    const firstName = document.getElementById('reg-first-name').value;
+    const lastName = document.getElementById('reg-last-name').value;
+    const email = document.getElementById('reg-email').value;
+    if (!firstName || !lastName || !email) {
+      alert('Please fill in all fields.');
+      return;
+    }
+const department = document.getElementById('reg-department').value;
+if (!department || department === 'Select your department') {
+  alert('Please select a department.');
+  return;
+}
+  }
+  if (n === 3) {
+    const pw = document.getElementById('pw-reg').value;
+    const pw2 = document.getElementById('pw-reg2').value;
+    if (pw !== pw2) {
+      alert('Passwords do not match.');
+      return;
+    }
+    if (pw.length < 8 || !/\d/.test(pw) || !/[!@#$%^&*]/.test(pw)) {
+      alert('Password must be at least 8 chars, contain a digit and special character.');
+      return;
+    }
+  }
+  ['reg-step-1','reg-step-2','reg-step-3'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i+1===n);
+  });
+}
+
+function togglePw(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function toggleTag(el) {
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    selectedTags--;
+  } else if (selectedTags < 5) {
+    el.classList.add('selected');
+    selectedTags++;
+  }
+  document.getElementById('tagCount').textContent = selectedTags;
+  const btn = document.getElementById('finishBtn');
+  btn.style.opacity = selectedTags === 5 ? '1' : '0.4';
+  btn.style.pointerEvents = selectedTags === 5 ? 'auto' : 'none';
+}
+
+function filterTags(query) {
+  const q = query.trim().toLowerCase();
+  document.querySelectorAll('#interestGrid .tag-group').forEach(function (group) {
+    let anyVisible = false;
+    group.querySelectorAll('.interest-tag').forEach(function (tag) {
+      const match = tag.textContent.toLowerCase().includes(q);
+      tag.classList.toggle('hidden', !match);
+      if (match) anyVisible = true;
+    });
+    group.classList.toggle('hidden', !anyVisible);
+  });
+}
+
+document.getElementById('pw-reg')?.addEventListener('input', function() {
+  const v = this.value; const len = v.length;
+  const bars = [document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3'),document.getElementById('s4')];
+  const lbl = document.getElementById('strength-label');
+  let score = 0;
+  if (len >= 8) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[!@#$%^&*]/.test(v)) score++;
+  if (len >= 12) score++;
+  const colors = ['#C45B5B','#526B91','#B98238','#32836B'];
+  const labels = ['Too weak','Weak','Good','Strong'];
+  bars.forEach((b,i) => { b.style.background = i < score ? colors[score-1] : 'var(--border)'; });
+  lbl.textContent = score ? labels[score-1] : 'Enter a password';
+  lbl.style.color = score ? colors[score-1] : 'var(--muted)';
+});
+</script>
+</body>
+</html>

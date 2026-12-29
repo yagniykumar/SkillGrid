@@ -1,0 +1,150 @@
+{% extends 'base_app.html' %}
+{% block title %}Report Issue — SkillGrid{% endblock %}
+
+{% block extra_style %}
+<style nonce="{{ csp_nonce }}">
+.main{margin-left:220px;flex:1;padding:40px 48px;position:relative;z-index:2;}
+
+.page-header{margin-bottom:36px;padding-bottom:28px;border-bottom:1px solid var(--border);}
+.page-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:2rem;font-weight:400;margin-bottom:6px;}
+.page-sub{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;}
+
+.form-container{max-width:600px;background:var(--card);border:1px solid var(--border);border-top-color:rgba(255,255,255,0.08);border-radius:var(--r);padding:28px;backdrop-filter:blur(8px);position:relative;overflow:hidden;}
+.form-container::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,155,255,0.1),transparent);}
+
+.form-group{margin-bottom:22px;}
+.form-label{display:block;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+
+.form-actions{display:flex;gap:10px;}
+.btn-submit{padding:11px 22px;background:linear-gradient(110deg,var(--accent) 0%,var(--violet,#526B91) 45%,var(--coral,#C45B5B) 100%);color:#fff;border:none;border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:600;text-transform:uppercase;cursor:pointer;transition:all 0.2s ease-out;letter-spacing:0.08em;}
+.btn-submit:hover{box-shadow:0 0 0 1px rgba(124,155,255,0.5),0 4px 20px rgba(124,155,255,0.2);}
+.btn-cancel{padding:11px 20px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:600;text-transform:uppercase;cursor:pointer;transition:all 0.2s ease-out;text-decoration:none;display:inline-block;letter-spacing:0.08em;}
+.btn-cancel:hover{border-color:rgba(255,255,255,0.15);color:var(--soft);}
+
+.alert{padding:12px 16px;border-radius:var(--r);margin-bottom:16px;font-size:0.85rem;border-left:3px solid;}
+.alert.warning{background:rgba(192,57,43,0.08);border-color:var(--red);color:#C45B5B;}
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-title">{{ _('Report an Issue') }}</div>
+    <div class="page-sub">{{ _('Help us keep SkillGrid safe') }}</div>
+  </div>
+
+  <div class="alert warning">
+    {{ _('False reports may result in account restrictions. Please only report genuine issues.') }}
+  </div>
+
+  <div class="form-container">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label">{{ _('What are you reporting?') }}</label>
+        <select name="target_type" required>
+          <option value="">{{ _('Select...') }}</option>
+          <option value="user">{{ _('Report a User') }}</option>
+          <option value="project">{{ _('Report a Project') }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ _('User or Project Name') }}</label>
+        <input type="text" name="target_name" id="target_name" placeholder="{{ _('Enter project name or person name...') }}"
+               value="{{ request.args.get('target_name', '') }}" autocomplete="off">
+        <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);margin-top:5px;">
+          {{ _('Type the project or user name to search') }}
+        </div>
+        <input type="hidden" name="target_id" id="target_id" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ _('Reason') }}</label>
+        <select name="reason" required>
+          <option value="">{{ _('Select a reason...') }}</option>
+          <option value="spam">{{ _('Spam') }}</option>
+          <option value="fake_listing">{{ _('Fake Listing') }}</option>
+          <option value="inappropriate">{{ _('Inappropriate Content') }}</option>
+          <option value="harassment">{{ _('Harassment') }}</option>
+          <option value="cheating">{{ _('Academic Dishonesty') }}</option>
+          <option value="other">{{ _('Other') }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ _('Description') }}</label>
+        <textarea name="description" placeholder="{{ _('Explain the issue in detail...') }}" required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">{{ _('Submit Report') }}</button>
+        <a href="/dashboard" class="btn-cancel">{{ _('Cancel') }}</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_script %}
+<script nonce="{{ csp_nonce }}">
+const targetInput = document.getElementById('target_name');
+const targetIdField = document.getElementById('target_id');
+const targetTypeSelect = document.querySelector('select[name="target_type"]');
+let debounceTimer;
+
+const searchResults = document.createElement('div');
+searchResults.style.cssText = 'position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;margin-top:4px;display:none;';
+targetInput.parentElement.style.position = 'relative';
+targetInput.parentElement.appendChild(searchResults);
+
+targetInput.addEventListener('input', (e) => {
+  clearTimeout(debounceTimer);
+  const query = e.target.value.trim();
+
+  if (query.length < 2) {
+    searchResults.style.display = 'none';
+    targetIdField.value = '';
+    return;
+  }
+
+  debounceTimer = setTimeout(async () => {
+    const targetType = targetTypeSelect.value;
+    const response = await fetch(`/users/search?q=${encodeURIComponent(query)}&type=${targetType}`);
+    const data = await response.json();
+
+    if (data.results.length > 0) {
+      searchResults.innerHTML = data.results.map((item) => {
+        var e=document.createElement('span');e.textContent=item.display;var safe=e.innerHTML;
+        var n=document.createElement('span');n.textContent=item.name;var safeName=n.innerHTML.replace(/'/g,"\\'");
+        return `<div style="padding:10px;border-bottom:1px solid var(--border);cursor:pointer;"
+             onclick="selectResult('${item.id}', '${item.type}', '${safeName}')">
+          ${safe}
+        </div>`;
+      }).join('');
+      searchResults.style.display = 'block';
+    } else {
+      searchResults.innerHTML = '<div style="padding:10px;color:var(--muted);">{{ _('No results found') }}</div>';
+      searchResults.style.display = 'block';
+    }
+  }, 300);
+});
+
+window.selectResult = (id, type, name) => {
+  targetInput.value = name;
+  targetIdField.value = id;
+  searchResults.style.display = 'none';
+};
+
+document.addEventListener('click', (e) => {
+  if (e.target !== targetInput) {
+    searchResults.style.display = 'none';
+  }
+});
+
+document.querySelector('form').addEventListener('submit', (e) => {
+  if (!targetIdField.value) {
+    e.preventDefault();
+    showToast('Please select a user or project from the search results', 'error');
+  }
+});
+</script>
+{% endblock %}

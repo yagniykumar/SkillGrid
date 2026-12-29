@@ -1,0 +1,20 @@
+/* SkillGrid design tokens, loaded last */
+html,html.light-mode{color-scheme:light;--bg:#F7F8FA;--bg2:#FFFFFF;--bg3:#EAF0F7;--card:#FFFFFF;--card-h:#F7F8FA;--accent:#526B91;--accent-dim:#EAF0F7;--gold:#526B91;--red:#C45B5B;--green:#32836B;--text:#202938;--muted:#667085;--soft:#667085;--border:#E6E9EF}
+html body{background:var(--bg);color:var(--text);line-height:1.55;cursor:auto}
+body::before,body::after,.aurora,#cursor-glow,.cursor,.cursor-ring,#particles,.particles,video.bg-video,.blob,.orb,.grain,.noise{display:none!important}
+html body *{text-shadow:none!important}
+html body :is(.card,.stat-card,.project-card,.panel,.modal,[class$="-card"]){background-image:none;border-color:var(--border);border-radius:10px;box-shadow:0 1px 2px rgba(32,41,56,.05);backdrop-filter:none}
+html body :is(.btn,button[type=submit],[class^="btn-"]){border-radius:8px;box-shadow:none;background-image:none;text-transform:none;letter-spacing:0;transition:background-color .15s,border-color .15s}
+html body .btn-primary,html body button[type=submit]{background:#526B91;border-color:#526B91;color:#fff}
+html body :is(input,select,textarea):not([type=checkbox]):not([type=radio]){background:#fff;color:#202938;border:1px solid #D5DAE3;border-radius:8px}
+:focus-visible{outline:2px solid #526B91;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#themeToggle,.btn-th{display:none!important}
+/* calm landing: no 3D background, vignettes or preloader effects */
+#gl-cv,.h-vignette,#pt{display:none!important}
+html body :is(.btn-au,.btn-mag,.btn-demo,.btn-demo-nav,.btn-home,.collab-cta){background:#526B91;border:1px solid #526B91;color:#fff;border-radius:8px}
+html body .btn :is(span,i){color:inherit}
+html body :is(.btn-dk,.btn-gs){background:#fff;border:1px solid #D5DAE3;color:#202938}
+html body nav{background:#FFFFFF}
+html body button[type=submit] *,html body .btn-primary *{color:#fff}
+html body [class*="btn"][type=submit],html body .submit-btn{color:#fff}
